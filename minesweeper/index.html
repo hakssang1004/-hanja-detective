@@ -103,9 +103,10 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 #tmsg{font-size:.82rem;line-height:1.6;margin:6px 0}
 #tmsg .e{color:var(--bad)}#tmsg .w{color:#9a5b00}#tmsg .o{color:var(--ok)}
 .hearts{letter-spacing:2px;color:var(--bad)}
-.stageTitle{margin-top:9px;font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:-.01em;line-height:1.4}
-.stageTitle small{font-weight:600;color:#6d6657;margin-left:4px}
-.stageHint{font-size:.8rem;color:#6d6657;margin-top:2px;line-height:1.5}
+.stageLine{display:flex;gap:6px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:9px}
+.stageTitle{font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:-.01em;line-height:1.4}
+.stageTitle small{font-weight:600;color:#6d6657;margin-left:5px}
+#stageSel{font-weight:700;padding:5px 8px;font-size:.85rem}
 #iMean{white-space:pre-line}
 </style>
 </head>
@@ -118,7 +119,6 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
     <div class="sub">칸을 누르면 한자 문제가 나옵니다. 맞히면 칸이 열리고, 숫자는 <b>둘레 8칸에 숨은 지뢰 수</b>입니다. 숫자를 단서로 지뢰를 피해 모든 한자를 열어 보세요!<br><b>1단계부터 5단계까지, 기초 한자 150자</b>를 차례로 도전해 보세요.</div>
     <div class="bar">
       <div class="stats">
-        <div class="stat" title="지금 단계"><small>단계</small><span id="stageStat">1/5</span></div>
         <div class="stat"><small>기회</small><span class="hearts" id="hearts"></span></div>
         <div class="stat"><small>연 한자</small><span id="opened">0</span>/<span id="total">0</span></div>
         <div class="stat" title="전체 지뢰"><small>💣</small><span id="mTotal">0</span></div>
@@ -126,7 +126,6 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
         <div class="stat" title="밟은 지뢰"><small>💥</small><span id="mBoom">0</span></div>
       </div>
       <div class="row" style="margin:0">
-        <select id="stageSel" title="단계 선택"></select>
         <select id="modeSel" title="게임 모드">
           <option value="normal">일반 모드</option>
           <option value="learn">학습 모드</option>
@@ -137,7 +136,10 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
         <button class="btn primary" id="newBtn">새 게임</button>
       </div>
     </div>
-    <div class="stageTitle" id="stageTitle"></div>
+    <div class="stageLine">
+      <div class="stageTitle" id="stageTitle"></div>
+      <select id="stageSel" title="단계 선택"></select>
+    </div>
     <div class="badge" id="verifyBadge"></div>
     <div class="status" id="status"></div>
   </div>
@@ -429,8 +431,7 @@ function newGame(){
   $('hintLegend').style.display = CFG.hints ? '' : 'none';
   $('total').textContent = CFG.items.length;
   $('mTotal').textContent = CFG.mines;
-  $('stageStat').textContent = CFG.stage + '/' + CFG.stages.length;
-  $('stageTitle').textContent = curStage().title;
+  $('stageTitle').innerHTML = esc(curStage().title) + `<small>(${CFG.stage}/${CFG.stages.length}단계)</small>`;
   fillStageSel();
   $('reviewBtn').style.display = 'none';
   $('safeLegend').style.display = CFG.safeMark ? '' : 'none';
