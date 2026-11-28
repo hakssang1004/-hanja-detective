@@ -18,9 +18,10 @@ a{color:#b4452f;font-size:.88rem}
 <body>
 <div class="box">
   <h1>도장 기록 시드 · 검증용 임시 페이지</h1>
-  <p>같은 사이트(origin)의 localStorage에 1~4단계 도장 기록을 넣어, 실제 게임 화면에서 도장판 표시·5단계 완주 팡파레·인증서가 제대로 뜨는지 확인하기 위한 페이지입니다. 확인이 끝나면 삭제합니다.</p>
+  <p>같은 사이트(origin)의 localStorage에 도장 기록을 넣어, 실제 게임 화면의 도장판·완주 인증서 표시를 확인하기 위한 페이지입니다. 확인이 끝나면 삭제합니다.</p>
   <div>
-    <button class="p" id="seed">1~4단계 도장 넣기</button>
+    <button class="p" id="seed5">5개 도장 넣기 (15:05 / 15:12 / 15:19 / 15:26 / 15:39)</button>
+    <button class="p" id="seed4">1~4단계 도장 넣기</button>
     <button id="clear">기록 지우기</button>
   </div>
   <pre id="out">(아직 실행 안 함)</pre>
@@ -28,23 +29,19 @@ a{color:#b4452f;font-size:.88rem}
 </div>
 <script>
 const KEY = 'hanjaMinesweeperStamp5_v1';
-const p2 = n => String(n).padStart(2, '0');
-const hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
-const at = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + hm(d);
-document.getElementById('seed').onclick = () => {
-  const now = new Date(), stamps = {};
-  [1, 2, 3, 4].forEach((n, i) => {
-    const d = new Date(now.getTime() - (4 - i) * 7 * 60000);
-    stamps[n] = {hm: hm(d), at: at(d)};
-  });
-  const v = {stamps, doneAt: '', name: '', klass: ''};
-  localStorage.setItem(KEY, JSON.stringify(v));
-  document.getElementById('out').textContent = JSON.stringify(v, null, 2);
+const FIXED = ['15:05', '15:12', '15:19', '15:26', '15:39'];
+function write(v){ localStorage.setItem(KEY, JSON.stringify(v)); document.getElementById('out').textContent = JSON.stringify(v, null, 2); }
+document.getElementById('seed5').onclick = () => {
+  const day = '2026-11-28', stamps = {};
+  FIXED.forEach((hm, i) => { stamps[i + 1] = {hm, at: day + ' ' + hm}; });
+  write({stamps, doneAt: day + ' ' + FIXED[4], name: '', klass: ''});
 };
-document.getElementById('clear').onclick = () => {
-  localStorage.removeItem(KEY);
-  document.getElementById('out').textContent = '(지움)';
+document.getElementById('seed4').onclick = () => {
+  const day = '2026-11-28', stamps = {};
+  FIXED.slice(0, 4).forEach((hm, i) => { stamps[i + 1] = {hm, at: day + ' ' + hm}; });
+  write({stamps, doneAt: '', name: '', klass: ''});
 };
+document.getElementById('clear').onclick = () => { localStorage.removeItem(KEY); document.getElementById('out').textContent = '(지움)'; };
 </script>
 </body>
 </html>
