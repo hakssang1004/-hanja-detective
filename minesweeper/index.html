@@ -104,9 +104,10 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 #tmsg .e{color:var(--bad)}#tmsg .w{color:#9a5b00}#tmsg .o{color:var(--ok)}
 .hearts{letter-spacing:2px;color:var(--bad)}
 .stageLine{display:flex;gap:6px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:9px}
-.stageTitle{font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:-.01em;line-height:1.4}
+.stageTitle{font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:-.01em;line-height:1.4;flex:1 1 auto;min-width:0}
 .stageTitle small{font-weight:600;color:#6d6657;margin-left:5px}
 #stageSel{font-weight:700;padding:5px 8px;font-size:.85rem}
+.stageLine #newBtn{white-space:nowrap;padding:6px 11px;font-size:.85rem}
 #iMean{white-space:pre-line}
 </style>
 </head>
@@ -133,12 +134,12 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
         <button class="btn" id="flagBtn" title="깃발 모드 (지뢰라고 생각하는 칸에 표시)">🚩 깃발 모드</button>
         <button class="btn" id="hintBtn" title="지금 공개된 정보만으로 알 수 있는 칸을 알려 줘요">💡 힌트</button>
         <button class="btn" id="reviewBtn" style="display:none">📖 한자 복습</button>
-        <button class="btn primary" id="newBtn">새 게임</button>
       </div>
     </div>
     <div class="stageLine">
       <div class="stageTitle" id="stageTitle"></div>
       <select id="stageSel" title="단계 선택"></select>
+      <button class="btn primary" id="newBtn">새 게임</button>
     </div>
     <div class="badge" id="verifyBadge"></div>
     <div class="status" id="status"></div>
