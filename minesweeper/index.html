@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>한자 지뢰찾기</title>
+<title>한자 지뢰찾기 · 기초 한자 150자 (5단계)</title>
 <style>
 :root{--bg:#f6f1e7;--ink:#2b2a27;--card:#fffdf8;--line:#d9cfba;--accent:#b4452f;--ok:#2f7d4f;--bad:#c0392b;--closed:#cdbf9f;--closed2:#bfb08c;--cs:64px}
 *{box-sizing:border-box}
@@ -103,6 +103,9 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 #tmsg{font-size:.82rem;line-height:1.6;margin:6px 0}
 #tmsg .e{color:var(--bad)}#tmsg .w{color:#9a5b00}#tmsg .o{color:var(--ok)}
 .hearts{letter-spacing:2px;color:var(--bad)}
+.stageTitle{margin-top:9px;font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:-.01em;line-height:1.4}
+.stageTitle small{font-weight:600;color:#6d6657;margin-left:4px}
+.stageHint{font-size:.8rem;color:#6d6657;margin-top:2px;line-height:1.5}
 #iMean{white-space:pre-line}
 </style>
 </head>
@@ -112,9 +115,10 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 
   <div class="head">
     <h1>한자 지뢰찾기</h1>
-    <div class="sub">칸을 누르면 한자 문제가 나옵니다. 맞히면 칸이 열리고, 숫자는 <b>둘레 8칸에 숨은 지뢰 수</b>입니다. 숫자를 단서로 지뢰를 피해 모든 한자를 열어 보세요!</div>
+    <div class="sub">칸을 누르면 한자 문제가 나옵니다. 맞히면 칸이 열리고, 숫자는 <b>둘레 8칸에 숨은 지뢰 수</b>입니다. 숫자를 단서로 지뢰를 피해 모든 한자를 열어 보세요!<br><b>1단계부터 5단계까지, 기초 한자 150자</b>를 차례로 도전해 보세요.</div>
     <div class="bar">
       <div class="stats">
+        <div class="stat" title="지금 단계"><small>단계</small><span id="stageStat">1/5</span></div>
         <div class="stat"><small>기회</small><span class="hearts" id="hearts"></span></div>
         <div class="stat"><small>연 한자</small><span id="opened">0</span>/<span id="total">0</span></div>
         <div class="stat" title="전체 지뢰"><small>💣</small><span id="mTotal">0</span></div>
@@ -122,6 +126,7 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
         <div class="stat" title="밟은 지뢰"><small>💥</small><span id="mBoom">0</span></div>
       </div>
       <div class="row" style="margin:0">
+        <select id="stageSel" title="단계 선택"></select>
         <select id="modeSel" title="게임 모드">
           <option value="normal">일반 모드</option>
           <option value="learn">학습 모드</option>
@@ -132,6 +137,7 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
         <button class="btn primary" id="newBtn">새 게임</button>
       </div>
     </div>
+    <div class="stageTitle" id="stageTitle"></div>
     <div class="badge" id="verifyBadge"></div>
     <div class="status" id="status"></div>
   </div>
@@ -145,6 +151,7 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
       <span id="safeLegend">• <span class="sw" style="background:#cfe9b8"></span>연두색 칸은 <b>지뢰가 없는 안전한 칸</b>이에요. 자동으로 열리지 않으니 직접 눌러 한자 문제를 풀어야 해요.<br></span>
       • 지뢰라고 생각되는 칸은 <b>깃발 모드</b>를 켜고 누르거나(컴퓨터는 오른쪽 클릭) 깃발을 꽂으세요. 깃발은 남은 지뢰 수만큼만 꽂을 수 있어요.<br>
       • 열린 칸의 한자를 다시 누르면 뜻과 음을 볼 수 있어요.<br>
+      • 위의 <b>단계</b>를 골라 원하는 단계부터 연습할 수 있어요. 1~4단계를 클리어하면 <b>다음 단계</b> 버튼이 나와요.<br>
       • <b>학습 모드</b>는 컴퓨터가 추측 없이 풀 수 있는지 확인해 본 판으로 시작해요. 확인 결과는 판 위의 표시로 알려 줘요.<br>
       <span id="hintLegend">• <b>💡 힌트</b>는 지금 열린 숫자만으로 알 수 있는 칸과 그 이유를 알려 줘요. 힌트를 써도 한자 문제는 직접 풀어야 해요.</span>
     </div>
@@ -219,7 +226,9 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
     <div class="endtitle" id="endTitle"></div>
     <div id="endMsg" style="margin-bottom:14px;line-height:1.6"></div>
     <div class="endbtns">
-      <button class="btn primary" id="endNew">새 게임</button>
+      <button class="btn primary" id="endNext" style="display:none">다음 단계 →</button>
+      <button class="btn primary" id="endRestart" style="display:none">1단계부터 다시</button>
+      <button class="btn" id="endNew" style="display:none">다시 도전</button>
       <button class="btn" id="endReview">📖 한자 복습</button>
       <button class="btn" id="endClose">판 보기</button>
     </div>
@@ -241,13 +250,7 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 
 <script>
 const ORIGINAL = document.documentElement.outerHTML;
-let CFG = /*CFG_START*/{"student":false,"mines":6,"safeMark":true,"mode":"normal","qtype":"h2m","hints":true,"hintMax":3,"items":[
-["日","날 일"],["月","달 월"],["火","불 화"],["水","물 수"],["木","나무 목"],["金","쇠 금"],["土","흙 토"],
-["山","메 산"],["人","사람 인"],["大","큰 대"],["小","작을 소"],["中","가운데 중"],["門","문 문"],["學","배울 학"],
-["校","학교 교"],["國","나라 국"],["王","임금 왕"],["心","마음 심"],["手","손 수"],["口","입 구"],["目","눈 목"],
-["力","힘 력"],["天","하늘 천"],["地","땅 지"],["父","아버지 부"],["母","어머니 모"],["男","사내 남"],["女","계집 녀"],
-["先","먼저 선"],["生","날 생"]
-]}/*CFG_END*/;
+let CFG = /*CFG_START*/{"student":true,"mines":6,"safeMark":true,"mode":"normal","qtype":"h2m","hints":true,"hintMax":3,"stage":1,"stages":[{"title":"1단계 · 기초 한자 Ⅰ — 기본자","short":"1단계 (기본자)","items":[["日","날 일"],["月","달 월"],["火","불 화"],["水","물 수"],["木","나무 목"],["金","쇠 금"],["土","흙 토"],["山","메 산"],["人","사람 인"],["大","큰 대"],["小","작을 소"],["中","가운데 중"],["門","문 문"],["學","배울 학"],["校","학교 교"],["國","나라 국"],["王","임금 왕"],["心","마음 심"],["手","손 수"],["口","입 구"],["目","눈 목"],["力","힘 력"],["天","하늘 천"],["地","땅 지"],["父","아버지 부"],["母","어머니 모"],["男","사내 남"],["女","계집 녀"],["先","먼저 선"],["生","날 생"]]},{"title":"2단계 · 기초 한자 Ⅱ — 8급 마무리","short":"2단계 (8급)","items":[["敎","가르칠 교"],["九","아홉 구"],["軍","군사 군"],["南","남녘 남"],["年","해 년"],["東","동녘 동"],["六","여섯 륙"],["萬","일만 만"],["民","백성 민"],["白","흰 백"],["北","북녘 북"],["四","넉 사"],["三","석 삼"],["西","서녘 서"],["室","집 실"],["十","열 십"],["五","다섯 오"],["外","바깥 외"],["二","두 이"],["一","한 일"],["長","긴 장"],["弟","아우 제"],["靑","푸를 청"],["寸","마디 촌"],["七","일곱 칠"],["八","여덟 팔"],["韓","한국 한"],["兄","형 형"],["百","일백 백"],["千","일천 천"]]},{"title":"3단계 · 기초 한자 Ⅲ — 7급 기초","short":"3단계 (7급 Ⅰ)","items":[["家","집 가"],["間","사이 간"],["江","강 강"],["車","수레 거"],["工","장인 공"],["空","빌 공"],["氣","기운 기"],["記","기록할 기"],["農","농사 농"],["答","대답 답"],["道","길 도"],["冬","겨울 동"],["動","움직일 동"],["同","한가지 동"],["來","올 래"],["老","늙을 로"],["里","마을 리"],["林","수풀 림"],["立","설 립"],["每","매양 매"],["面","낯 면"],["名","이름 명"],["命","목숨 명"],["文","글월 문"],["問","물을 문"],["物","물건 물"],["方","모 방"],["夫","지아비 부"],["不","아닐 불"],["事","일 사"]]},{"title":"4단계 · 기초 한자 Ⅳ — 7급 마무리·6급","short":"4단계 (7급 Ⅱ·6급)","items":[["旗","깃발 기"],["洞","골 동"],["登","오를 등"],["算","셈 산"],["上","위 상"],["色","빛 색"],["夕","저녁 석"],["姓","성씨 성"],["世","인간 세"],["少","적을 소"],["所","바 소"],["市","저자 시"],["時","때 시"],["植","심을 식"],["食","밥 식"],["安","편안 안"],["語","말씀 어"],["然","그럴 연"],["午","낮 오"],["右","오른 우"],["開","열 개"],["京","서울 경"],["古","옛 고"],["公","공평할 공"],["共","한가지 공"],["果","실과 과"],["光","빛 광"],["今","이제 금"],["明","밝을 명"],["半","반 반"]]},{"title":"5단계 · 기초 한자 Ⅴ — 6급","short":"5단계 (6급)","items":[["感","느낄 감"],["強","강할 강"],["苦","쓸 고"],["交","사귈 교"],["根","뿌리 근"],["近","가까울 근"],["多","많을 다"],["頭","머리 두"],["路","길 로"],["美","아름다울 미"],["米","쌀 미"],["別","다를 별"],["病","병 병"],["服","옷 복"],["本","근본 본"],["石","돌 석"],["速","빠를 속"],["愛","사랑 애"],["夜","밤 야"],["陽","볕 양"],["言","말씀 언"],["英","꽃부리 영"],["溫","따뜻할 온"],["遠","멀 원"],["銀","은 은"],["衣","옷 의"],["定","정할 정"],["朝","아침 조"],["太","클 태"],["合","합할 합"]]}]}/*CFG_END*/;
 
 const COLS = 6, MAX_LIVES = 5, MAX_ITEMS = 60, MAX_MINES = 20, GEN_MS = 1500;
 const FLAG_WARN = '깃발을 너무 많이 꽂았어요! 지뢰 위치를 다시 생각해 보세요.';
@@ -397,6 +400,25 @@ function setBadge(kind, text){
 }
 
 // ---------- 새 게임 ----------
+const cleared = new Set();   // 이번 접속에서 클리어한 단계(단계 선택 목록에 ✓ 표시)
+function curStage(){ return CFG.stages[CFG.stage - 1]; }
+function fillStageSel(){
+  const s = $('stageSel'); if(!s) return;
+  s.innerHTML = '';
+  CFG.stages.forEach((st, i) => {
+    const o = document.createElement('option');
+    o.value = String(i + 1);
+    o.textContent = (cleared.has(i + 1) ? '✓ ' : '') + (st.short || (i + 1) + '단계');
+    s.appendChild(o);
+  });
+  s.value = String(CFG.stage);
+}
+function setStage(n){
+  n = Math.min(Math.max(1, Number(n) || 1), CFG.stages.length);
+  CFG.stage = n; CFG.items = CFG.stages[n - 1].items;
+  fillStageSel();
+  newGame();
+}
 function newGame(){
   clearTimers();
   const total = CFG.items.length + CFG.mines;
@@ -407,6 +429,9 @@ function newGame(){
   $('hintLegend').style.display = CFG.hints ? '' : 'none';
   $('total').textContent = CFG.items.length;
   $('mTotal').textContent = CFG.mines;
+  $('stageStat').textContent = CFG.stage + '/' + CFG.stages.length;
+  $('stageTitle').textContent = curStage().title;
+  fillStageSel();
   $('reviewBtn').style.display = 'none';
   $('safeLegend').style.display = CFG.safeMark ? '' : 'none';
   ['qOverlay','infoOverlay','endOverlay','reviewOverlay','workOverlay','failOverlay'].forEach(id => $(id).classList.remove('show'));
@@ -724,12 +749,29 @@ function tally(){
 function finish(win){
   over = true; busy = false; hintState = null; render();
   $('reviewBtn').style.display = '';
-  const t = tally();
-  $('endTitle').textContent = win ? '🎉 모두 찾았어요!' : '💥 게임 오버';
-  $('endMsg').innerHTML = (win
-    ? `한자 ${CFG.items.length}개를 모두 열었어요. 남은 기회: ${'♥'.repeat(lives)}`
-    : `열린 한자 ${opened} / ${CFG.items.length}<br>못 연 한자는 판에서 흐리게 보여요. 눌러서 뜻과 음을 확인해 보세요.`)
-    + `<br><span style="font-size:.9rem">첫 시도 정답 <b style="color:var(--ok)">${t.f}</b> · 오답 후 정답 <b style="color:#9a5b00">${t.r}</b> · 미해결 <b style="color:var(--bad)">${t.m}</b></span>`;
+  const t = tally(), st = curStage();
+  const last = CFG.stage >= CFG.stages.length;
+  if(win) cleared.add(CFG.stage);
+  const recap = `<br><span style="font-size:.9rem">첫 시도 정답 <b style="color:var(--ok)">${t.f}</b> · 오답 후 정답 <b style="color:#9a5b00">${t.r}</b> · 미해결 <b style="color:var(--bad)">${t.m}</b></span>`;
+  const bNext = $('endNext'), bRestart = $('endRestart'), bAgain = $('endNew');
+  bNext.style.display = bRestart.style.display = bAgain.style.display = 'none';
+  bAgain.classList.remove('primary');
+  if(!win){
+    $('endTitle').textContent = '💥 게임 오버';
+    $('endMsg').innerHTML = `열린 한자 ${opened} / ${CFG.items.length}<br>못 연 한자는 판에서 흐리게 보여요. 눌러서 뜻과 음을 확인해 보세요.` + recap;
+    bAgain.textContent = '다시 도전'; bAgain.classList.add('primary'); bAgain.style.display = '';
+  } else if(!last){
+    $('endTitle').textContent = '🎉 모두 찾았어요!';
+    $('endMsg').innerHTML = `<b>${st.title}</b> 클리어!<br>한자 ${CFG.items.length}개를 모두 열었어요. 남은 기회: ${'♥'.repeat(lives)}` + recap;
+    bNext.textContent = `다음 단계 (${CFG.stage + 1}단계) →`;
+    bNext.style.display = '';
+  } else {
+    $('endTitle').textContent = '🏆 5단계까지 모두 클리어!';
+    $('endMsg').innerHTML = `마지막 단계(<b>${st.title}</b>)까지 통과했어요!<br>한자 ${CFG.items.length}개를 모두 열었어요. 남은 기회: ${'♥'.repeat(lives)}` + recap;
+    bRestart.textContent = '1단계부터 다시'; bRestart.style.display = '';
+    bAgain.textContent = '이 단계 다시'; bAgain.style.display = '';
+  }
+  fillStageSel();
   $('endOverlay').classList.add('show');
 }
 
@@ -753,7 +795,10 @@ function openReview(filter){
   $('reviewOverlay').classList.add('show');
 }
 
-$('endNew').onclick = newGame;
+$('endNext').onclick = () => { $('endOverlay').classList.remove('show'); setStage(CFG.stage + 1); };
+$('endRestart').onclick = () => { $('endOverlay').classList.remove('show'); setStage(1); };
+$('endNew').onclick = () => { $('endOverlay').classList.remove('show'); newGame(); };
+$('stageSel').onchange = () => setStage($('stageSel').value);
 $('endClose').onclick = () => $('endOverlay').classList.remove('show');
 $('endReview').onclick = () => { $('endOverlay').classList.remove('show'); openReview('all'); };
 $('reviewBtn').onclick = () => openReview('all');
@@ -819,12 +864,14 @@ function readTeacher(){
 }
 $('applyBtn').onclick = () => {
   const r = readTeacher(); if(!r) return;
-  Object.assign(CFG, {items:r.items, mines:r.mines, safeMark:r.safeMark, hints:r.hints, hintMax:r.hintMax, qtype:r.qtype});
+  Object.assign(CFG, {mines:r.mines, safeMark:r.safeMark, hints:r.hints, hintMax:r.hintMax, qtype:r.qtype});
+  CFG.stages[CFG.stage - 1].items = r.items; CFG.items = r.items;
   newGame();
 };
 $('saveBtn').onclick = () => {
   const r = readTeacher(); if(!r) return;
-  const cfg = JSON.stringify({student:true, mines:r.mines, safeMark:r.safeMark, mode:$('modeSel').value, qtype:r.qtype, hints:r.hints, hintMax:r.hintMax, items:r.items}).replace(/</g,'\\u003c');
+  CFG.stages[CFG.stage - 1].items = r.items; CFG.items = r.items;
+  const cfg = JSON.stringify({student:true, mines:r.mines, safeMark:r.safeMark, mode:$('modeSel').value, qtype:r.qtype, hints:r.hints, hintMax:r.hintMax, stage:CFG.stage, stages:CFG.stages}).replace(/</g,'\\u003c');
   const html = '<!DOCTYPE html>\n' + ORIGINAL.replace(/\/\*CFG_START\*\/[\s\S]*?\/\*CFG_END\*\//, () => '/*CFG_START*/' + cfg + '/*CFG_END*/');
   const blob = new Blob([html], {type:'text/html'});
   const a = document.createElement('a');
@@ -832,8 +879,12 @@ $('saveBtn').onclick = () => {
   document.body.appendChild(a); a.click(); a.remove();
 };
 
+if(!Array.isArray(CFG.stages) || !CFG.stages.length) CFG.stages = [{title:'1단계 · 기초 한자', short:'1단계', items:CFG.items}];
+CFG.stage = Math.min(Math.max(1, Number(CFG.stage) || 1), CFG.stages.length);
+CFG.items = CFG.stages[CFG.stage - 1].items;
 if(CFG.student){ $('teacher').style.display = 'none'; $('modeSel').value = CFG.mode === 'learn' ? 'learn' : 'normal'; }
 else fillTeacher();
+fillStageSel();
 newGame();
 </script>
 </body>
