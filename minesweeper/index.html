@@ -109,6 +109,68 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 #stageSel{font-weight:700;padding:5px 8px;font-size:.85rem}
 .stageLine #newBtn{white-space:nowrap;padding:6px 11px;font-size:.85rem}
 #iMean{white-space:pre-line}
+
+/* ---------- 도장판 ---------- */
+.stampBoard{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.stampHead{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:8px}
+.stampTitle{font-size:.86rem;font-weight:800;color:#5d5647;white-space:nowrap}
+.stampTitle b{color:var(--accent);font-size:1rem}
+.stampTools{display:flex;gap:5px;flex-wrap:wrap}
+.btn.tiny{padding:4px 9px;font-size:.75rem;border-radius:7px;font-weight:600;line-height:1.35}
+.btn.tiny.ghost{color:#8a8068;border-style:dashed}
+.stampRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stamp{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.seal{position:relative;width:100%;max-width:62px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s}
+.seal .sealCh{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-weight:800;line-height:1;letter-spacing:-.02em}
+.stamp.empty .seal{border:2px dashed #d5c8ab;background:#faf6ec}
+.stamp.empty .seal .sealCh{font-size:1.35rem;color:#ddd1b6}
+.stamp.done .seal{border:2px solid #a83c27;color:#fff;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.34),rgba(255,255,255,0) 58%),radial-gradient(circle at 62% 78%,rgba(80,20,10,.18),rgba(80,20,10,0) 62%),linear-gradient(150deg,#c9563a,#b4452f 58%,#9e3823);
+  box-shadow:0 1px 4px rgba(150,52,34,.35),inset 0 0 0 2.5px rgba(255,251,242,.32);transform:rotate(-7deg)}
+.stamp.done:nth-child(even) .seal{transform:rotate(6deg)}
+.stamp.done .seal .sealCh{font-size:1.45rem;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.stamp .slabel{font-size:.7rem;font-weight:700;color:#6d6657;line-height:1.1;white-space:nowrap}
+.stamp.empty .slabel{color:#a79c85;font-weight:600}
+.stamp .stime{font-size:.64rem;color:#9a917d;font-variant-numeric:tabular-nums;line-height:1}
+.stamp.slam .seal{animation:slam .58s cubic-bezier(.2,.9,.25,1.15) both}
+.stamp.slam .seal::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(180,69,47,.5);animation:ring .62s ease-out .1s both}
+@keyframes slam{0%{transform:scale(2.4) rotate(-30deg);opacity:0}52%{transform:scale(.9) rotate(-4deg);opacity:1}72%{transform:scale(1.07) rotate(-9deg)}100%{transform:scale(1) rotate(-7deg)}}
+@keyframes ring{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.85);opacity:0}}
+/* ---------- 종료 모달 도장 쾅! ---------- */
+.endStamp{display:none;flex-direction:column;align-items:center;gap:5px;margin:2px 0 12px}
+.endStamp.on{display:flex}
+.endSeal{position:relative;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #a83c27;color:#fff;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.34),rgba(255,255,255,0) 58%),radial-gradient(circle at 62% 78%,rgba(80,20,10,.18),rgba(80,20,10,0) 62%),linear-gradient(150deg,#c9563a,#b4452f 58%,#9e3823);
+  box-shadow:0 3px 10px rgba(150,52,34,.3),inset 0 0 0 4px rgba(255,251,242,.3);transform:rotate(-7deg)}
+.endSeal b{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:2.7rem;font-weight:800;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.endStamp.on .endSeal{animation:slamBig .74s cubic-bezier(.16,.9,.24,1.18) both}
+@keyframes slamBig{0%{transform:scale(3.1) rotate(-36deg);opacity:0}46%{transform:scale(.86) rotate(-2deg);opacity:1}62%{transform:scale(1.08) rotate(-10deg)}100%{transform:scale(1) rotate(-7deg)}}
+.ebang{position:absolute;right:-26px;top:-8px;font-size:1.05rem;font-weight:900;color:var(--accent);transform:rotate(12deg);opacity:0;text-shadow:0 1px 0 #fff}
+.endStamp.on .ebang{animation:popIn .45s ease-out .16s both}
+@keyframes popIn{0%{transform:scale(.3) rotate(4deg);opacity:0}60%{transform:scale(1.18) rotate(14deg);opacity:1}100%{transform:scale(1) rotate(12deg);opacity:1}}
+.endStamp .elabel{font-size:.9rem;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+/* ---------- 완주 인증서 ---------- */
+#certOverlay{z-index:12}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;display:none}
+.cert{max-width:430px;text-align:center;background:linear-gradient(160deg,#fffdf8,#faf3e2);border:1px solid var(--line);position:relative;padding:20px 18px 16px}
+.cert::before{content:'';position:absolute;inset:5px;border:2px double #d9c6a8;border-radius:12px;pointer-events:none}
+.certHead{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:1.32rem;font-weight:800;letter-spacing:.08em;color:var(--accent);margin:4px 0 2px}
+.certSub{font-size:.76rem;color:#8a8068;margin-bottom:10px;letter-spacing:.02em}
+.certName{font-size:.98rem;font-weight:800;margin:0 0 8px;line-height:1.5}
+.certName .nm{color:var(--ink);border-bottom:2px solid #e2d4b8;padding:0 7px;margin-right:4px}
+.certName b{color:var(--accent)}
+.certStamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0 10px}
+.certStamps .seal{max-width:54px}
+.certStamps .stamp .slabel{font-size:.65rem}
+.certStamps .stamp .stime{font-size:.6rem}
+.certMeta{font-size:.75rem;color:#6d6657;line-height:1.7;margin-bottom:2px}
+.certMeta b{color:var(--ink)}
+.certForm{display:flex;gap:6px 10px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.certForm label{font-size:.78rem;font-weight:700;color:#6d6657;display:flex;align-items:center;gap:4px}
+.certForm input{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-family:inherit;font-size:.85rem;text-align:center}
+.certForm input:focus{outline:2px solid #e0cda9;outline-offset:-1px}
+.certSign{margin-top:9px;font-size:.73rem;color:#8a8068;display:flex;gap:6px;align-items:flex-end;justify-content:center}
+.certSign i{display:inline-block;width:104px;border-bottom:1px dashed #c9bca0;height:1.05em}
 </style>
 </head>
 <body>
@@ -140,6 +202,16 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
       <div class="stageTitle" id="stageTitle"></div>
       <select id="stageSel" title="단계 선택"></select>
       <button class="btn primary" id="newBtn">새 게임</button>
+    </div>
+    <div class="stampBoard" id="stampBoard">
+      <div class="stampHead">
+        <div class="stampTitle">💮 도장판 <b id="stampCount">0</b>/<span id="stampTotal">5</span></div>
+        <div class="stampTools">
+          <button class="btn tiny" id="certBtn" title="도장 5개를 모으면 완주 인증서가 완성돼요">🏆 완주 인증서</button>
+          <button class="btn tiny ghost" id="resetBtn" title="도장 기록을 모두 지웁니다">기록 초기화</button>
+        </div>
+      </div>
+      <div class="stampRow" id="stampRow"></div>
     </div>
     <div class="badge" id="verifyBadge"></div>
     <div class="status" id="status"></div>
@@ -227,6 +299,10 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
 <div class="overlay" id="endOverlay">
   <div class="modal">
     <div class="endtitle" id="endTitle"></div>
+    <div class="endStamp" id="endStamp">
+      <div class="endSeal"><b>通</b><span class="ebang">쾅!</span></div>
+      <div class="elabel" id="endStampLabel"></div>
+    </div>
     <div id="endMsg" style="margin-bottom:14px;line-height:1.6"></div>
     <div class="endbtns">
       <button class="btn primary" id="endNext" style="display:none">다음 단계 →</button>
@@ -250,6 +326,23 @@ input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-ra
     <div style="text-align:center"><button class="btn primary" id="rvClose">닫기</button></div>
   </div>
 </div>
+
+<div class="overlay" id="certOverlay">
+  <div class="modal cert">
+    <div class="certHead">🏆 완주 인증서</div>
+    <div class="certSub">한자 지뢰찾기 · 기초 한자 150자 · 5단계</div>
+    <div class="certName" id="certNameLine"></div>
+    <div class="certStamps" id="certStamps"></div>
+    <div class="certMeta" id="certMeta"></div>
+    <div class="certForm">
+      <label>반 <input id="certClass" maxlength="12" placeholder="3-2"></label>
+      <label>이름 <input id="certName" maxlength="12" placeholder="홍길동"></label>
+    </div>
+    <div class="certSign">선생님 확인 <i></i></div>
+    <div class="endbtns" style="margin-top:12px"><button class="btn primary" id="certClose">닫기</button></div>
+  </div>
+</div>
+<canvas id="fxCanvas"></canvas>
 
 <script>
 const ORIGINAL = document.documentElement.outerHTML;
@@ -436,7 +529,7 @@ function newGame(){
   fillStageSel();
   $('reviewBtn').style.display = 'none';
   $('safeLegend').style.display = CFG.safeMark ? '' : 'none';
-  ['qOverlay','infoOverlay','endOverlay','reviewOverlay','workOverlay','failOverlay'].forEach(id => $(id).classList.remove('show'));
+  ['qOverlay','infoOverlay','endOverlay','reviewOverlay','workOverlay','failOverlay','certOverlay'].forEach(id => $(id).classList.remove('show'));
   setStatus('첫 칸은 항상 안전해요. 판이 충분히 크면 둘레 칸도 안전하게 배치돼요.', '');
   setBadge('info', $('modeSel').value === 'learn' ? '학습 모드: 첫 칸을 누르면 추측 없이 풀 수 있는 판을 만들어요.' : '');
   sizeBoard();
@@ -742,6 +835,167 @@ function useHint(){
   render();
 }
 
+// ---------- 도장판 · 완주 기록 ----------
+const STAMP_KEY = 'hanjaMinesweeperStamp5_v1';
+function loadStore(){
+  const empty = {stamps:{}, doneAt:'', name:'', klass:''};
+  try{
+    const raw = localStorage.getItem(STAMP_KEY);
+    if(!raw) return empty;
+    const o = JSON.parse(raw) || {};
+    return {stamps:(o.stamps && typeof o.stamps === 'object') ? o.stamps : {}, doneAt:o.doneAt || '', name:o.name || '', klass:o.klass || ''};
+  }catch(e){ return empty; }
+}
+let STORE = loadStore();
+function saveStore(){ try{ localStorage.setItem(STAMP_KEY, JSON.stringify(STORE)); }catch(e){} }
+const pad2 = n => (n < 10 ? '0' : '') + n;
+function hmNow(d){ d = d || new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function atNow(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hmNow(d); }
+function stampCount(){ return CFG.stages.filter((_, i) => !!STORE.stamps[i + 1]).length; }
+function savedHm(n){ return STORE.stamps[n] ? (STORE.stamps[n].hm || '') : ''; }
+function stampEl(n, cls){
+  const d = document.createElement('div');
+  d.className = 'stamp ' + (STORE.stamps[n] ? 'done' : 'empty') + (cls ? ' ' + cls : '');
+  d.dataset.stage = n;
+  d.innerHTML = '<div class="seal"><span class="sealCh">通</span></div>' +
+    '<div class="slabel">' + n + '단계</div>' +
+    '<div class="stime">' + (STORE.stamps[n] ? esc(savedHm(n)) : '') + '</div>';
+  return d;
+}
+function renderStamps(){
+  const row = $('stampRow'); if(!row) return;
+  row.innerHTML = '';
+  CFG.stages.forEach((_, i) => row.appendChild(stampEl(i + 1)));
+  $('stampCount').textContent = stampCount();
+  $('stampTotal').textContent = CFG.stages.length;
+}
+function slamStamp(n){
+  renderStamps();
+  const el = $('stampRow') && $('stampRow').querySelector('.stamp[data-stage="' + n + '"]');
+  if(!el) return;
+  el.classList.remove('slam'); void el.offsetWidth; el.classList.add('slam');
+  later(() => el.classList.remove('slam'), 820);
+}
+
+// ---------- 소리 (Web Audio 합성 · 외부 파일 없음) ----------
+let actx = null;
+function audioCtx(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!actx) actx = new AC();
+    if(actx.state === 'suspended' && actx.resume) actx.resume();
+    return actx;
+  }catch(e){ return null; }
+}
+function tone(freq, start, dur, type, vol){
+  const ac = audioCtx(); if(!ac) return;
+  const t0 = ac.currentTime + start;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol || .16, t0 + .02);
+  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t0); o.stop(t0 + dur + .06);
+}
+function playStampSound(){
+  try{
+    const ac = audioCtx(); if(!ac) return;
+    const t0 = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(190, t0); o.frequency.exponentialRampToValueAtTime(68, t0 + .18);
+    g.gain.setValueAtTime(.3, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .24);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .26);
+    const len = Math.floor(ac.sampleRate * .07), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+    const n = ac.createBufferSource(), ng = ac.createGain();
+    n.buffer = buf; ng.gain.setValueAtTime(.08, t0); ng.gain.exponentialRampToValueAtTime(.001, t0 + .09);
+    n.connect(ng); ng.connect(ac.destination); n.start(t0);
+  }catch(e){}
+}
+function playFanfare(){
+  try{
+    [[523.25,0,.17],[659.25,.16,.17],[783.99,.32,.17],[1046.5,.48,.5]].forEach(([f,st,d]) => {
+      tone(f, st, d, 'triangle', .17); tone(f/2, st, d, 'sine', .085);
+    });
+    [523.25,659.25,783.99,1046.5].forEach((f,i) => tone(f, 1.0, .95, 'triangle', i === 3 ? .13 : .09));
+    [1568,1760,2093].forEach((f,i) => tone(f, 1.06 + i*.07, .28, 'sine', .06));
+  }catch(e){}
+}
+
+// ---------- 꽃가루 ----------
+let fxRun = 0;
+function confetti(ms){
+  try{
+    const cv = $('fxCanvas'); if(!cv) return;
+    const ctx = cv.getContext('2d'); if(!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.floor(window.innerWidth * dpr); cv.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.style.display = 'block';
+    const W = () => window.innerWidth, H = () => window.innerHeight;
+    const COLORS = ['#b4452f','#d9633f','#e8a13c','#f0c65a','#5f8d63','#3f6f96','#fff6e3','#c94f7c'];
+    const N = window.innerWidth < 520 ? 95 : 175;
+    const parts = [];
+    const mk = (x, y, burst) => {
+      const sp = burst ? 5 + Math.random()*7 : 0;
+      const ang = -Math.PI/2 + (Math.random() - .5) * Math.PI * .95;
+      return {x, y,
+        vx: burst ? Math.cos(ang) * sp : (Math.random() - .5) * 1.7,
+        vy: burst ? Math.sin(ang) * sp : 1 + Math.random()*2.4,
+        w: 5 + Math.random()*6, h: 8 + Math.random()*7,
+        rot: Math.random()*Math.PI*2, vr: (Math.random() - .5)*.3,
+        c: COLORS[(Math.random()*COLORS.length)|0]};
+    };
+    for(let i=0;i<N;i++) parts.push(mk(Math.random()*W(), -30 - Math.random()*H()*.7, false));
+    [0.12, 0.88].forEach(fx => { for(let i=0;i<26;i++) parts.push(mk(W()*fx, H()*.62, true)); });
+    const t0 = performance.now(), id = ++fxRun, dur = ms || 4200;
+    const stepFx = t => {
+      if(id !== fxRun) return;
+      const el = t - t0;
+      ctx.clearRect(0, 0, W(), H());
+      const fade = el > dur*.8 ? Math.max(0, 1 - (el - dur*.8)/(dur*.2)) : 1;
+      parts.forEach(p => {
+        p.vy += .055; p.vx *= .995; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if(p.y > H() + 40){ p.y = -40; p.x = Math.random()*W(); p.vy = 1 + Math.random()*2; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = fade;
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+      });
+      if(el < dur) requestAnimationFrame(stepFx);
+      else { ctx.clearRect(0, 0, W(), H()); cv.style.display = 'none'; }
+    };
+    requestAnimationFrame(stepFx);
+  }catch(e){}
+}
+
+// ---------- 완주 인증서 ----------
+function certText(){
+  const total = CFG.stages.length, n = stampCount(), done = n === total;
+  const nm = [(STORE.klass || '').trim(), (STORE.name || '').trim()].filter(Boolean).join(' ');
+  $('certNameLine').innerHTML = nm
+    ? '<span class="nm">' + esc(nm) + '</span> 완주를 축하합니다!'
+    : (done ? '도장 ' + total + '개를 모두 모았어요! 🎉' : '도장 <b>' + n + '</b>개를 모았어요 · <b>' + (total - n) + '개</b> 더 모으면 완주!');
+  const parts = ['도장 <b>' + n + ' / ' + total + '</b>'];
+  parts.push(STORE.doneAt ? '완주 시각 <b>' + esc(STORE.doneAt) + '</b>' : '아직 완주 전이에요');
+  $('certMeta').innerHTML = parts.join(' &nbsp;·&nbsp; ');
+}
+function showCert(){
+  const box = $('certStamps'); if(!box) return;
+  box.innerHTML = '';
+  CFG.stages.forEach((_, i) => box.appendChild(stampEl(i + 1)));
+  $('certClass').value = STORE.klass || '';
+  $('certName').value = STORE.name || '';
+  certText();
+  $('certOverlay').classList.add('show');
+  if(audioCtx() && actx.state === 'suspended'){ try{ actx.resume(); }catch(e){} }
+}
+function celebrate(){
+  playFanfare();
+  confetti(4800);
+  later(() => showCert(), 760);
+}
+
 // ---------- 종료·복습 ----------
 function tally(){
   const t = {f:0, r:0, m:0};
@@ -753,6 +1007,14 @@ function finish(win){
   $('reviewBtn').style.display = '';
   const t = tally(), st = curStage();
   const last = CFG.stage >= CFG.stages.length;
+  const has = !!STORE.stamps[CFG.stage];
+  let justComplete = false;
+  if(win && !has){
+    const now = new Date();
+    STORE.stamps[CFG.stage] = {hm: hmNow(now), at: atNow(now)};
+    if(stampCount() === CFG.stages.length){ STORE.doneAt = atNow(now); justComplete = true; }
+    saveStore();
+  }
   if(win) cleared.add(CFG.stage);
   const recap = `<br><span style="font-size:.9rem">첫 시도 정답 <b style="color:var(--ok)">${t.f}</b> · 오답 후 정답 <b style="color:#9a5b00">${t.r}</b> · 미해결 <b style="color:var(--bad)">${t.m}</b></span>`;
   const bNext = $('endNext'), bRestart = $('endRestart'), bAgain = $('endNew');
@@ -774,7 +1036,19 @@ function finish(win){
     bAgain.textContent = '이 단계 다시'; bAgain.style.display = '';
   }
   fillStageSel();
+  // 도장 쾅! — 종료 모달과 도장판에 동시에
+  const eStamp = $('endStamp');
+  if(win){
+    eStamp.classList.add('on');
+    eStamp.classList.remove('show'); void eStamp.offsetWidth; eStamp.classList.add('show');
+    $('endStampLabel').textContent = CFG.stage + '단계 통과!' + (has ? ' (이미 받은 도장 · ' + savedHm(CFG.stage) + ')' : '');
+    slamStamp(CFG.stage);
+    if(!has) playStampSound();
+  } else {
+    eStamp.classList.remove('on', 'show');
+  }
   $('endOverlay').classList.add('show');
+  if(justComplete) celebrate();
 }
 
 function openReview(filter){
@@ -814,6 +1088,17 @@ $('hintBtn').onclick = useHint;
 $('flagBtn').onclick = () => { if(over || busy) return; flagMode = !flagMode; render(); };
 $('failGo').onclick = () => { $('failOverlay').classList.remove('show'); busy = false; if(pendingFirst){ const c = pendingFirst; pendingFirst = null; step(c); } };
 $('failRetry').onclick = () => { $('failOverlay').classList.remove('show'); busy = false; if(pendingFirst){ const c = pendingFirst; pendingFirst = null; startGame(c); } };
+$('certBtn').onclick = () => showCert();
+$('certClose').onclick = () => $('certOverlay').classList.remove('show');
+$('certName').oninput = () => { STORE.name = $('certName').value.slice(0, 12); saveStore(); certText(); };
+$('certClass').oninput = () => { STORE.klass = $('certClass').value.slice(0, 12); saveStore(); certText(); };
+$('resetBtn').onclick = () => {
+  if(!confirm('도장 기록을 모두 지울까요?\n통과한 단계·완주 시각·반/이름이 함께 지워집니다.')) return;
+  STORE = {stamps:{}, doneAt:'', name:'', klass:''}; saveStore();
+  cleared.clear(); renderStamps(); fillStageSel();
+  $('certOverlay').classList.remove('show');
+  tempStatus('도장 기록을 초기화했어요. 1단계부터 다시 도전해 보세요!', 'good');
+};
 
 // ---------- 교사용 ----------
 const HAN = /^\p{Script=Han}+$/u;
@@ -886,6 +1171,9 @@ CFG.stage = Math.min(Math.max(1, Number(CFG.stage) || 1), CFG.stages.length);
 CFG.items = CFG.stages[CFG.stage - 1].items;
 if(CFG.student){ $('teacher').style.display = 'none'; $('modeSel').value = CFG.mode === 'learn' ? 'learn' : 'normal'; }
 else fillTeacher();
+// 지난번에 받은 도장 불러오기 (단계 목록의 ✓ 표시도 함께 복원)
+Object.keys(STORE.stamps).forEach(k => { const n = Number(k); if(n >= 1 && n <= CFG.stages.length) cleared.add(n); });
+renderStamps();
 fillStageSel();
 newGame();
 </script>
