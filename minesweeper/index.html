@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한자 지뢰찾기</title>
+<style>
+:root{--bg:#f6f1e7;--ink:#2b2a27;--card:#fffdf8;--line:#d9cfba;--accent:#b4452f;--ok:#2f7d4f;--bad:#c0392b;--closed:#cdbf9f;--closed2:#bfb08c;--cs:64px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:14px}
+.wrap{width:100%;max-width:560px}
+.layout{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "board" "info"}
+.head{grid-area:head}.boardCol{grid-area:board}.info{grid-area:info}
+@media (min-width:820px) and (orientation:landscape){
+  .wrap{max-width:1120px}
+  .layout{grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"board head" "board info";align-items:start}
+  .boardCol{position:sticky;top:8px}
+}
+/* 가로 화면(태블릿·PC): 문제를 오른쪽 열 위치의 패널로 띄워 게임판을 가리지 않게 함 */
+@media (min-width:820px) and (orientation:landscape){
+  #qOverlay{background:transparent;inset:auto;top:14px;right:max(14px,calc(50vw - 560px));width:370px;padding:0;pointer-events:none;align-items:flex-start}
+  #qOverlay .modal{pointer-events:auto;max-width:none;box-shadow:0 6px 28px rgba(0,0,0,.28);border:1px solid var(--line)}
+}
+h1{font-size:1.5rem;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{font-size:.85rem;color:#6d6657;margin-bottom:10px;line-height:1.5}
+.bar{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat{font-size:.92rem;font-weight:700;white-space:nowrap}
+.stat small{font-weight:400;color:#6d6657;margin-right:3px}
+.stat.over{color:var(--bad)}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+button,select{font-family:inherit}
+button{cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:.88rem}
+.btn:hover:not(:disabled){background:#f3ecdc}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:.88rem;background:#fff}
+.badge{display:none;margin-top:8px;font-size:.84rem;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4}
+.badge.show{display:block}
+.badge.good{background:#dff3e6;color:var(--ok)}
+.badge.warn{background:#fff1d6;color:#9a5b00}
+.badge.info{background:#ece6d6;color:#6d6657;font-weight:500}
+.status{min-height:1.5em;font-size:.84rem;margin:8px 2px 0;line-height:1.55}
+.status.good{color:var(--ok)}.status.warn{color:#9a5b00}.status.bad{color:var(--bad)}
+.status.hint{color:#1d4ed8;background:#eef4ff;border-radius:8px;padding:8px 10px;margin-left:0;margin-right:0}
+#board{display:grid;justify-content:center;margin:0 auto;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;width:100%;border:0;border-radius:8px;background:var(--closed);box-shadow:inset 0 -3px 0 var(--closed2);font-size:calc(var(--cs)*.38);position:relative;transition:transform .08s;padding:0}
+.cell:hover:not(.open){transform:translateY(-1px);background:#d6c9ab}
+.cell.safe{background:#cfe9b8;box-shadow:inset 0 -3px 0 #a9cf8e}
+.cell.safe:hover:not(.open){background:#c2e2a6}
+.cell.open{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.cell .h{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:calc(var(--cs)*.46);font-weight:700;line-height:1.05}
+.h{display:inline-block;text-align:center;word-break:break-all;line-height:1.05}
+.cell .n{position:absolute;top:3px;right:6px;font-size:max(.72rem,calc(var(--cs)*.2));font-weight:800}
+.cell.mine{background:#f6d6cf;box-shadow:inset 0 0 0 1px #e3a69b}
+.cell.flagok{background:#dff3e6;box-shadow:inset 0 0 0 1px #9bd1ae}
+.cell.flagbad{background:#fbe0dc;box-shadow:inset 0 0 0 1px #e3a69b}
+.cell.missed{background:#ece6d6;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.cell.missed .h{opacity:.45}
+.cell.w{padding-top:calc(var(--cs)*.2)}
+.cell.hintT{outline:4px solid #f59e0b;outline-offset:-2px;animation:pulse 1s ease-in-out infinite}
+.cell.hintS{outline:3px solid #3b82f6;outline-offset:-2px}
+@keyframes pulse{50%{outline-color:#fcd34d}}
+.n1{color:#2563eb}.n2{color:#2f7d4f}.n3{color:#c0392b}.n4{color:#6d28d9}.n5{color:#b45309}.n6{color:#0e7490}.n7{color:#111}.n8{color:#777}
+.n0{color:#8a8068}
+.legend{font-size:.8rem;color:#6d6657;line-height:1.65;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.overlay{position:fixed;inset:0;background:rgba(30,27,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:400px;text-align:center;max-height:92vh;overflow:auto}
+.modal.wide{max-width:600px;text-align:left}
+.big{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:5.5rem;line-height:1.1;margin:4px 0 6px}
+.big.m{font-family:inherit;font-size:2.1rem;font-weight:800;line-height:1.3;margin:14px 0 16px}
+.q{font-size:.9rem;color:#6d6657;margin-bottom:6px}
+.qh{font-size:.82rem;color:#6d6657;margin-bottom:8px}.qh b{color:var(--bad);letter-spacing:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:13px 6px;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:1.05rem;font-weight:600}
+.opt.han{font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:2rem;padding:8px 6px;line-height:1.3}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{background:#dff3e6;border-color:var(--ok)}
+.opt.wrong{background:#fbe0dc;border-color:var(--bad)}
+.fb{min-height:1.4em;margin-top:10px;font-weight:700;font-size:.95rem}
+.endtitle{font-size:1.6rem;font-weight:800;margin:4px 0 8px}
+.endbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rvsum{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;font-size:.9rem;font-weight:700}
+.rvsum .f{color:var(--ok)}.rvsum .r{color:#9a5b00}.rvsum .m{color:var(--bad)}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:10px 0 14px}
+.rv div{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:#fff}
+.rv div.f{background:#eef8f1;border-color:#bfe0cb}
+.rv div.r{background:#fff4dc;border-color:#f0cf8a}
+.rv div.m{background:#fbe0dc;border-color:#e3a69b}
+.rv b{display:block;font-family:"Noto Serif KR","Batang","Songti SC",serif;font-size:1.8rem;line-height:1.2}
+.rv span{font-size:.82rem;display:block}
+.rv em{font-size:.7rem;font-style:normal;color:#6d6657}
+.spin{font-size:1rem;font-weight:700;padding:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;font-size:.92rem}
+textarea{width:100%;height:190px;margin:8px 0;font-family:"Noto Serif KR","Malgun Gothic",monospace;font-size:.92rem;border:1px solid var(--line);border-radius:8px;padding:8px}
+.row{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;font-size:.88rem;margin-bottom:6px}
+input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-radius:6px}
+.note{font-size:.78rem;color:#6d6657;margin-top:6px;line-height:1.5}
+#tmsg{font-size:.82rem;line-height:1.6;margin:6px 0}
+#tmsg .e{color:var(--bad)}#tmsg .w{color:#9a5b00}#tmsg .o{color:var(--ok)}
+.hearts{letter-spacing:2px;color:var(--bad)}
+#iMean{white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="layout">
+
+  <div class="head">
+    <h1>한자 지뢰찾기</h1>
+    <div class="sub">칸을 누르면 한자 문제가 나옵니다. 맞히면 칸이 열리고, 숫자는 <b>둘레 8칸에 숨은 지뢰 수</b>입니다. 숫자를 단서로 지뢰를 피해 모든 한자를 열어 보세요!</div>
+    <div class="bar">
+      <div class="stats">
+        <div class="stat"><small>기회</small><span class="hearts" id="hearts"></span></div>
+        <div class="stat"><small>연 한자</small><span id="opened">0</span>/<span id="total">0</span></div>
+        <div class="stat" title="전체 지뢰"><small>💣</small><span id="mTotal">0</span></div>
+        <div class="stat" id="flagStat" title="꽂은 깃발"><small>🚩</small><span id="mFlag">0</span></div>
+        <div class="stat" title="밟은 지뢰"><small>💥</small><span id="mBoom">0</span></div>
+      </div>
+      <div class="row" style="margin:0">
+        <select id="modeSel" title="게임 모드">
+          <option value="normal">일반 모드</option>
+          <option value="learn">학습 모드</option>
+        </select>
+        <button class="btn" id="flagBtn" title="깃발 모드 (지뢰라고 생각하는 칸에 표시)">🚩 깃발 모드</button>
+        <button class="btn" id="hintBtn" title="지금 공개된 정보만으로 알 수 있는 칸을 알려 줘요">💡 힌트</button>
+        <button class="btn" id="reviewBtn" style="display:none">📖 한자 복습</button>
+        <button class="btn primary" id="newBtn">새 게임</button>
+      </div>
+    </div>
+    <div class="badge" id="verifyBadge"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="boardCol" id="boardWrap"><div id="board"></div></div>
+
+  <div class="info">
+    <div class="legend">
+      • 틀리거나 지뢰 칸을 열면 기회(♥)가 하나씩 줄어요. 기회가 모두 사라지면 끝!<br>
+      • 첫 칸은 항상 안전해요. 판이 충분히 크면 둘레 8칸도 안전하게 배치돼요. 숫자 <b class="n0">0</b>은 둘레에 지뢰가 없다는 뜻이에요.<br>
+      <span id="safeLegend">• <span class="sw" style="background:#cfe9b8"></span>연두색 칸은 <b>지뢰가 없는 안전한 칸</b>이에요. 자동으로 열리지 않으니 직접 눌러 한자 문제를 풀어야 해요.<br></span>
+      • 지뢰라고 생각되는 칸은 <b>깃발 모드</b>를 켜고 누르거나(컴퓨터는 오른쪽 클릭) 깃발을 꽂으세요. 깃발은 남은 지뢰 수만큼만 꽂을 수 있어요.<br>
+      • 열린 칸의 한자를 다시 누르면 뜻과 음을 볼 수 있어요.<br>
+      • <b>학습 모드</b>는 컴퓨터가 추측 없이 풀 수 있는지 확인해 본 판으로 시작해요. 확인 결과는 판 위의 표시로 알려 줘요.<br>
+      <span id="hintLegend">• <b>💡 힌트</b>는 지금 열린 숫자만으로 알 수 있는 칸과 그 이유를 알려 줘요. 힌트를 써도 한자 문제는 직접 풀어야 해요.</span>
+    </div>
+
+    <details id="teacher">
+      <summary>교사용 설정 (한자 목록 · 지뢰 수 · 출제 · 힌트 · 학생용 저장)</summary>
+      <div class="note">한 줄에 하나씩 <b>한자,뜻 음</b> 형태로 입력합니다. 예) <b>日,날 일</b> · <b>學校,학교</b> · <b>九牛一毛,아홉 구 소 우 한 일 터럭 모</b> (한자 또는 한자어·고사성어만, 8~60개, 서로 다른 뜻·음 4개 이상). 한자어는 독음이나 풀이를 적어 주세요.</div>
+      <textarea id="dataText"></textarea>
+      <div class="row">
+        지뢰 수 <input type="number" id="mineNum" min="1" max="20" step="1">
+        <label><input type="checkbox" id="safeMark"> 안전한 칸 연두색 표시</label>
+      </div>
+      <div class="row">
+        출제 유형
+        <select id="qtypeSel">
+          <option value="h2m">한자 → 뜻·음</option>
+          <option value="m2h">뜻·음 → 한자</option>
+          <option value="mix">섞어서 출제</option>
+        </select>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="hintOn"> 힌트 허용</label>
+        힌트 횟수 <input type="number" id="hintMax" min="0" max="20" step="1"> <span class="note" style="margin:0">(0 = 제한 없음)</span>
+      </div>
+      <div class="row">
+        <button class="btn" id="applyBtn">적용하고 새 게임</button>
+        <button class="btn primary" id="saveBtn">학생용 HTML 저장</button>
+      </div>
+      <div id="tmsg"></div>
+      <div class="note">학생용 HTML에는 이 설정 칸이 보이지 않고, 입력한 한자 목록·지뢰 수·안전 칸 표시·출제 유형·힌트 설정과 현재 선택된 게임 모드(기본값)가 파일 안에 들어갑니다. 인터넷 연결 없이도 작동합니다.</div>
+    </details>
+  </div>
+
+</div>
+</div>
+
+<div class="overlay" id="qOverlay">
+  <div class="modal">
+    <div class="qh">기회 <b id="qHearts"></b></div>
+    <div class="q" id="qPrompt"></div>
+    <div class="big" id="qBig"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="fb" id="qFb"></div>
+  </div>
+</div>
+
+<div class="overlay" id="infoOverlay">
+  <div class="modal">
+    <div class="big" id="iHanja"></div>
+    <div style="font-size:1.3rem;font-weight:700;margin-bottom:14px" id="iMean"></div>
+    <button class="btn primary" id="iClose">닫기</button>
+  </div>
+</div>
+
+<div class="overlay" id="workOverlay">
+  <div class="modal"><div class="spin">🧩 추측 없이 풀 수 있는 판을 찾는 중…</div></div>
+</div>
+
+<div class="overlay" id="failOverlay">
+  <div class="modal">
+    <div class="endtitle" style="font-size:1.3rem">⚠ 검증된 판을 찾지 못했어요</div>
+    <div style="margin-bottom:14px;line-height:1.6;font-size:.92rem">제한 시간 안에 추측 없이 풀 수 있다고 확인된 판을 만들지 못했어요.<br>이 판은 <b>일반 판</b>이라 추측이 필요할 수 있어요.</div>
+    <div class="endbtns">
+      <button class="btn primary" id="failGo">일반 판으로 계속</button>
+      <button class="btn" id="failRetry">새 판 만들기</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <div class="endtitle" id="endTitle"></div>
+    <div id="endMsg" style="margin-bottom:14px;line-height:1.6"></div>
+    <div class="endbtns">
+      <button class="btn primary" id="endNew">새 게임</button>
+      <button class="btn" id="endReview">📖 한자 복습</button>
+      <button class="btn" id="endClose">판 보기</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="reviewOverlay">
+  <div class="modal wide">
+    <div style="font-weight:800;font-size:1.1rem">📖 한자 복습</div>
+    <div class="rvsum" id="rvSum"></div>
+    <div class="row">
+      <button class="btn on" id="rvAll">전체</button>
+      <button class="btn" id="rvNeed">복습 필요 (틀렸던 한자 + 미해결)</button>
+    </div>
+    <div class="rv" id="rvGrid"></div>
+    <div style="text-align:center"><button class="btn primary" id="rvClose">닫기</button></div>
+  </div>
+</div>
+
+<script>
+const ORIGINAL = document.documentElement.outerHTML;
+let CFG = /*CFG_START*/{"student":false,"mines":6,"safeMark":true,"mode":"normal","qtype":"h2m","hints":true,"hintMax":3,"items":[
+["日","날 일"],["月","달 월"],["火","불 화"],["水","물 수"],["木","나무 목"],["金","쇠 금"],["土","흙 토"],
+["山","메 산"],["人","사람 인"],["大","큰 대"],["小","작을 소"],["中","가운데 중"],["門","문 문"],["學","배울 학"],
+["校","학교 교"],["國","나라 국"],["王","임금 왕"],["心","마음 심"],["手","손 수"],["口","입 구"],["目","눈 목"],
+["力","힘 력"],["天","하늘 천"],["地","땅 지"],["父","아버지 부"],["母","어머니 모"],["男","사내 남"],["女","계집 녀"],
+["先","먼저 선"],["生","날 생"]
+]}/*CFG_END*/;
+
+const COLS = 6, MAX_LIVES = 5, MAX_ITEMS = 60, MAX_MINES = 20, GEN_MS = 1500;
+const FLAG_WARN = '깃발을 너무 많이 꽂았어요! 지뢰 위치를 다시 생각해 보세요.';
+const $ = id => document.getElementById(id);
+let cells = [], nb = [], lives, flagMode = false, started, over, opened, busy, hintsUsed, hintState = null, lastHint = null, pendingFirst = null;
+let baseStatus = {t:'', k:''}, statusTimer = null;
+const timers = new Set();
+function later(fn, ms){ const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; }
+function clearTimers(){ timers.forEach(clearTimeout); timers.clear(); statusTimer = null; }
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+// 한자 글자 수에 따라 크기를 줄이고 줄바꿈 (1글자 기본, 4글자 2×2, 5글자 이상 줄바꿈)
+function hz(str, kind){
+  const len = [...str].length;
+  const per = len <= 3 ? len : len === 4 ? 2 : len <= 6 ? 3 : 4;
+  const lines = Math.ceil(len / per);
+  let fs;
+  if(kind === 'cell') fs = `calc(var(--cs)*${(len === 1 ? .46 : Math.min(.46, .84/per, .56/(lines*1.05))).toFixed(3)})`;
+  else if(kind === 'big') fs = Math.min(5.5, 16/per, 7/(lines*1.05)).toFixed(2) + 'rem';
+  else if(kind === 'opt') fs = Math.min(2, 8/per, 3.4/(lines*1.05)).toFixed(2) + 'rem';
+  else fs = Math.min(1.8, 5.6/per, 3/(lines*1.05)).toFixed(2) + 'rem';
+  return `<span class="h" style="font-size:${fs};width:${per}em">${esc(str)}</span>`;
+}
+
+/*SOLVER_START*/
+// 칸 번호로 이웃 목록 만들기
+function buildNeighbors(total, cols){
+  const res = [];
+  for(let i=0;i<total;i++){
+    const r = Math.floor(i/cols), c = i%cols, list = [];
+    for(let j=0;j<total;j++){
+      if(j===i) continue;
+      if(Math.abs(Math.floor(j/cols)-r) <= 1 && Math.abs(j%cols-c) <= 1) list.push(j);
+    }
+    res.push(list);
+  }
+  return res;
+}
+// 가능한 모든 지뢰 배치(경계 칸)를 세어 확실한 칸을 찾음. 시간 초과·실패 시 null
+// st: 0 미확인, 1 열림(숫자 공개), 2 지뢰로 확정 / num은 열린 칸(st=1)의 숫자만 사용
+function enumerateSafe(T, st, num, nb, Mrem, deadline){
+  const cons = [], varIdx = new Map(), vars = [];
+  for(let i=0;i<T;i++){
+    if(st[i] !== 1) continue;
+    const u = []; let m = 0;
+    for(const j of nb[i]){ if(st[j]===0) u.push(j); else if(st[j]===2) m++; }
+    if(!u.length) continue;
+    cons.push({u, r: num[i]-m});
+    for(const j of u) if(!varIdx.has(j)){ varIdx.set(j, vars.length); vars.push(j); }
+  }
+  const outside = [];
+  for(let i=0;i<T;i++) if(st[i]===0 && !varIdx.has(i)) outside.push(i);
+  const K = outside.length, V = vars.length;
+  const consOf = vars.map(() => []);
+  cons.forEach((c,ci) => c.u.forEach(j => consOf[varIdx.get(j)].push(ci)));
+  const cnt = cons.map(() => 0), rem = cons.map(c => c.u.length);
+  const a = new Int8Array(V), canMine = new Uint8Array(V), canSafe = new Uint8Array(V);
+  let sols = 0, hasPos = false, hasNotK = false, nodes = 0, aborted = false;
+  function rec(k, f){
+    if(aborted) return;
+    nodes++;
+    if(nodes > 400000 || ((nodes & 1023) === 0 && performance.now() > deadline)){ aborted = true; return; }
+    if(k === V){
+      const ro = Mrem - f;
+      if(ro < 0 || ro > K) return;
+      sols++;
+      if(ro > 0) hasPos = true;
+      if(ro < K) hasNotK = true;
+      for(let v=0; v<V; v++){ if(a[v]) canMine[v]=1; else canSafe[v]=1; }
+      return;
+    }
+    for(let val=0; val<=1; val++){
+      a[k] = val;
+      let ok = true;
+      for(const ci of consOf[k]){ rem[ci]--; cnt[ci] += val; }
+      for(const ci of consOf[k]){
+        const c = cons[ci];
+        if(cnt[ci] > c.r || cnt[ci] + rem[ci] < c.r){ ok = false; break; }
+      }
+      if(ok) rec(k+1, f+val);
+      for(const ci of consOf[k]){ rem[ci]++; cnt[ci] -= val; }
+      if(aborted) return;
+    }
+  }
+  rec(0, 0);
+  if(aborted || sols === 0) return null;
+  const safe = [], mines = [];
+  for(let v=0; v<V; v++){
+    if(!canMine[v]) safe.push(vars[v]);
+    else if(!canSafe[v]) mines.push(vars[v]);
+  }
+  let outsideKind = null;
+  if(K > 0){
+    if(!hasPos){ outsideKind = 'safe'; outside.forEach(i => safe.push(i)); }
+    else if(!hasNotK){ outsideKind = 'mine'; outside.forEach(i => mines.push(i)); }
+  }
+  return {safe, mines, outside, outsideKind};
+}
+// 시작 칸을 연 뒤, 추측 없이 논리만으로 모든 안전한 칸을 열 수 있는지 검사 (시간 초과 시 false)
+function solvable(isMine, num, nb, M, start, deadline){
+  const T = isMine.length, safeTotal = T - M;
+  const st = new Int8Array(T);
+  let openCnt = 0, minesKnown = 0;
+  const open = i => { if(st[i]===0){ st[i]=1; openCnt++; } };
+  open(start);
+  for(let guard=0; guard<1000; guard++){
+    if(openCnt >= safeTotal) return true;
+    if(performance.now() > deadline) return false;
+    let progress = false, changed = true;
+    while(changed){
+      changed = false;
+      for(let i=0;i<T;i++){
+        if(st[i] !== 1) continue;
+        const u = []; let m = 0;
+        for(const j of nb[i]){ if(st[j]===0) u.push(j); else if(st[j]===2) m++; }
+        if(!u.length) continue;
+        const r = num[i] - m;
+        if(r < 0 || r > u.length) return false;
+        if(r === 0){ u.forEach(open); changed = progress = true; }
+        else if(r === u.length){ u.forEach(j => { st[j]=2; minesKnown++; }); changed = progress = true; }
+      }
+    }
+    if(openCnt >= safeTotal) return true;
+    const res = enumerateSafe(T, st, num, nb, M - minesKnown, deadline);
+    if(!res) return false;
+    res.safe.forEach(i => { if(st[i]===0){ open(i); progress = true; } });
+    res.mines.forEach(i => { if(st[i]===0){ st[i]=2; minesKnown++; progress = true; } });
+    if(!progress) return false;
+  }
+  return false;
+}
+/*SOLVER_END*/
+
+// ---------- 화면 메시지 ----------
+function showStatus(text, kind){ const s = $('status'); s.textContent = text; s.className = 'status ' + (kind||''); }
+function setStatus(text, kind){ baseStatus = {t:text, k:kind||''}; showStatus(text, kind); }
+function tempStatus(text, kind, ms){
+  showStatus(text, kind);
+  if(statusTimer){ clearTimeout(statusTimer); timers.delete(statusTimer); }
+  statusTimer = later(() => showStatus(baseStatus.t, baseStatus.k), ms || 2400);
+}
+function setBadge(kind, text){
+  const b = $('verifyBadge');
+  b.textContent = text || ''; b.className = 'badge' + (text ? ' show ' + kind : '');
+}
+
+// ---------- 새 게임 ----------
+function newGame(){
+  clearTimers();
+  const total = CFG.items.length + CFG.mines;
+  nb = buildNeighbors(total, COLS);
+  cells = [];
+  for(let i=0;i<total;i++) cells.push({i, r:Math.floor(i/COLS), c:i%COLS, mine:false, item:null, open:false, flag:false, n:0, wrong:0});
+  lives = MAX_LIVES; started = false; over = false; opened = 0; busy = false; flagMode = false; hintsUsed = 0; hintState = null; lastHint = null; pendingFirst = null;
+  $('hintLegend').style.display = CFG.hints ? '' : 'none';
+  $('total').textContent = CFG.items.length;
+  $('mTotal').textContent = CFG.mines;
+  $('reviewBtn').style.display = 'none';
+  $('safeLegend').style.display = CFG.safeMark ? '' : 'none';
+  ['qOverlay','infoOverlay','endOverlay','reviewOverlay','workOverlay','failOverlay'].forEach(id => $(id).classList.remove('show'));
+  setStatus('첫 칸은 항상 안전해요. 판이 충분히 크면 둘레 칸도 안전하게 배치돼요.', '');
+  setBadge('info', $('modeSel').value === 'learn' ? '학습 모드: 첫 칸을 누르면 추측 없이 풀 수 있는 판을 만들어요.' : '');
+  sizeBoard();
+  render();
+}
+
+// 지뢰·한자 배치. 학습 모드에서는 풀이 알고리즘으로 검증된 판을 찾는다. 반환: 검증 성공 여부(일반 모드는 null)
+function setup(first){
+  const T = cells.length, M = CFG.mines;
+  let zone = [first.i, ...nb[first.i]];
+  const fullZone = T - zone.length >= M;
+  if(!fullZone) zone = [first.i];
+  const zoneSet = new Set(zone);
+  const cand = []; for(let i=0;i<T;i++) if(!zoneSet.has(i)) cand.push(i);
+  const learn = $('modeSel').value === 'learn';
+  const isMine = new Array(T).fill(false), num = new Array(T).fill(0);
+  let verified = false, tries = 0;
+  const t0 = performance.now(), deadline = t0 + GEN_MS;
+  do {
+    isMine.fill(false);
+    shuffle(cand.slice()).slice(0, M).forEach(i => isMine[i] = true);
+    for(let i=0;i<T;i++) num[i] = nb[i].filter(j => isMine[j]).length;
+    tries++;
+    if(!learn) break;
+    if(solvable(isMine, num, nb, M, first.i, deadline)){ verified = true; break; }
+  } while(performance.now() < deadline && tries < 50000);
+  cells.forEach(c => { c.mine = isMine[c.i]; c.n = num[c.i]; c.item = null; });
+  shuffle(cells.filter(c => !c.mine)).forEach((c,k) => c.item = CFG.items[k]);
+  started = true;
+  if(!fullZone) setStatus('판이 작아서 이번 판은 첫 칸만 안전하게 배치했어요.', 'warn');
+  else setStatus('', '');
+  if(learn){
+    if(verified) setBadge('good', '✔ 이 판은 추측 없이 논리만으로 풀 수 있다고 컴퓨터가 확인했어요.');
+    else setBadge('warn', '⚠ 이번 판은 일반 판이에요. 추측이 필요할 수 있어요.');
+  } else setBadge('', '');
+  return learn ? verified : null;
+}
+
+function isSafeMarked(cell){
+  if(!CFG.safeMark || !started || cell.open || cell.flag) return false;
+  return nb[cell.i].some(j => cells[j].open && !cells[j].mine && cells[j].n === 0);
+}
+
+// ---------- 그리기 ----------
+function render(){
+  const b = $('board'); b.innerHTML = '';
+  const hT = hintState ? new Set(hintState.targets) : null, hS = hintState ? new Set(hintState.src) : null;
+  cells.forEach(cell => {
+    const el = document.createElement('button');
+    el.className = 'cell';
+    if(cell.open){
+      el.classList.add('open');
+      if(cell.mine){ el.classList.add('mine'); el.textContent = '💥'; }
+      else { if([...cell.item[0]].length > 1) el.classList.add('w'); el.innerHTML = hz(cell.item[0], 'cell') + `<span class="n n${cell.n}">${cell.n}</span>`; }
+    } else if(over){
+      if(cell.flag && cell.mine){ el.classList.add('flagok'); el.textContent = '🚩'; }
+      else if(cell.flag){ el.classList.add('flagbad'); el.textContent = '❌'; }
+      else if(cell.mine){ el.classList.add('mine'); el.textContent = '💣'; }
+      else { el.classList.add('missed'); if([...cell.item[0]].length > 1) el.classList.add('w'); el.innerHTML = hz(cell.item[0], 'cell'); }
+    } else if(cell.flag){ el.textContent = '🚩'; }
+    else if(isSafeMarked(cell)) el.classList.add('safe');
+    if(hT && hT.has(cell.i)) el.classList.add('hintT');
+    if(hS && hS.has(cell.i)) el.classList.add('hintS');
+    el.addEventListener('click', () => clickCell(cell));
+    el.addEventListener('contextmenu', e => { e.preventDefault(); toggleFlag(cell); });
+    b.appendChild(el);
+  });
+  const flags = cells.filter(c => c.flag).length, booms = cells.filter(c => c.open && c.mine).length;
+  $('hearts').textContent = '♥'.repeat(lives) + '♡'.repeat(MAX_LIVES - lives);
+  $('opened').textContent = opened;
+  $('mFlag').textContent = flags;
+  $('mBoom').textContent = booms;
+  $('flagStat').classList.toggle('over', flags + booms > CFG.mines);
+  $('flagStat').title = flags + booms > CFG.mines ? FLAG_WARN : '꽂은 깃발';
+  $('flagBtn').classList.toggle('on', flagMode);
+  updateHintBtn();
+}
+
+function sizeBoard(){
+  const b = $('board'), rows = Math.ceil(cells.length / COLS) || 1;
+  const gap = window.innerWidth <= 420 ? 4 : 5;
+  const w = $('boardWrap').clientWidth || 340;
+  let cs = Math.floor((w - gap*(COLS-1)) / COLS);
+  if(window.innerWidth >= 820 && window.innerWidth > window.innerHeight){
+    cs = Math.min(cs, Math.floor((window.innerHeight - 40 - gap*(rows-1)) / rows));
+  }
+  cs = Math.max(40, Math.min(cs, 96));
+  document.documentElement.style.setProperty('--cs', cs + 'px');
+  b.style.gridTemplateColumns = `repeat(${COLS}, ${cs}px)`;
+  b.style.gap = gap + 'px';
+}
+window.addEventListener('resize', sizeBoard);
+
+// ---------- 조작 ----------
+function clearHint(){
+  if(!hintState) return;
+  hintState = null;
+  if(baseStatus.k === 'hint') setStatus('', '');
+}
+function flagCount(){ return cells.filter(c => c.flag || (c.open && c.mine)).length; }
+
+function toggleFlag(cell){
+  if(over || busy || cell.open) return;
+  clearHint();
+  if(!cell.flag && flagCount() >= CFG.mines){ tempStatus('깃발은 남은 지뢰 수만큼만 꽂을 수 있어요.', 'warn'); render(); return; }
+  cell.flag = !cell.flag; render();
+}
+
+function showInfo(item){
+  $('iHanja').innerHTML = hz(item[0], 'big'); $('iMean').textContent = item[1];
+  $('iClose').style.display = '';
+  $('infoOverlay').classList.add('show');
+}
+
+function clickCell(cell){
+  if(busy) return;
+  if(over){ if(!cell.mine && cell.item) showInfo(cell.item); return; }
+  if(cell.open){ if(!cell.mine) showInfo(cell.item); return; }
+  if(flagMode){ toggleFlag(cell); return; }
+  if(cell.flag) return;
+  clearHint();
+  if(!started) return startGame(cell);
+  step(cell);
+}
+
+function startGame(cell){
+  if($('modeSel').value !== 'learn'){ setup(cell); return step(cell); }
+  busy = true;
+  $('workOverlay').classList.add('show');
+  later(() => {
+    const ok = setup(cell);
+    $('workOverlay').classList.remove('show');
+    if(ok){ busy = false; step(cell); }
+    else { $('failOverlay').classList.add('show'); pendingFirst = cell; }
+  }, 40);
+}
+function step(cell){
+  if(cell.mine){
+    cell.open = true; lives--;
+    const tooMany = cells.filter(c => c.flag).length + cells.filter(c => c.open && c.mine).length > CFG.mines;
+    render();
+    if(lives <= 0) return finish(false);
+    flash('💥 지뢰! 기회가 하나 줄었어요.' + (tooMany ? '\n' + FLAG_WARN : ''), tooMany ? 2400 : 1100);
+    if(tooMany) later(() => tempStatus(FLAG_WARN, 'warn', 4500), 2450);
+    return;
+  }
+  ask(cell);
+}
+
+// ---------- 문제 ----------
+function ask(cell){
+  busy = true; updateHintBtn();
+  let type = CFG.qtype;
+  if(type === 'mix') type = Math.random() < .5 ? 'h2m' : 'm2h';
+  const [h, ans] = cell.item;
+  const word = [...h].length > 1;                         // 한자어·고사성어 여부
+  const sameMeaning = CFG.items.filter(x => x[1] === ans && x[0] !== h);
+  let opts, isRight;
+  if(type === 'h2m'){
+    $('qPrompt').textContent = word ? '이 한자어의 독음 또는 뜻은?' : '이 한자의 뜻과 음은?';
+    $('qBig').innerHTML = hz(h, 'big'); $('qBig').className = 'big';
+    const meanings = [...new Set(CFG.items.map(x => x[1]))].filter(m => m !== ans);
+    opts = shuffle([ans, ...shuffle(meanings).slice(0,3)]);
+    isRight = t => t === ans;
+  } else {
+    $('qPrompt').textContent = word ? '이 풀이에 맞는 한자어는?' : '이 뜻·음에 맞는 한자는?';
+    $('qBig').textContent = ans; $('qBig').className = 'big m';
+    $('qBig').style.fontSize = [...ans].length > 12 ? '1.5rem' : '';
+    const meaningOf = new Map(CFG.items.map(x => [x[0], x[1]]));
+    const pool = CFG.items.filter(x => x[1] !== ans).map(x => x[0]);
+    const len = [...h].length;
+    const sameLen = shuffle(pool.filter(x => [...x].length === len)), other = shuffle(pool.filter(x => [...x].length !== len));
+    opts = shuffle([h, ...sameLen.concat(other).slice(0,3)]);   // 글자 수가 같은 한자(어)를 먼저 보기로 사용
+    isRight = t => meaningOf.get(t) === ans;      // 같은 뜻·음의 다른 한자도 정답으로 인정
+  }
+  if(type === 'h2m') $('qBig').style.fontSize = '';
+  $('qHearts').textContent = '♥'.repeat(lives) + '♡'.repeat(MAX_LIVES - lives);
+  $('qFb').textContent = ''; $('qFb').style.color = '';
+  const box = $('qOpts'); box.innerHTML = '';
+  opts.forEach(t => {
+    const o = document.createElement('button');
+    o.className = 'opt' + (type === 'm2h' ? ' han' : ''); o.dataset.v = t;
+    if(type === 'm2h') o.innerHTML = hz(t, 'opt'); else o.textContent = t;
+    o.onclick = () => {
+      [...box.children].forEach(x => x.disabled = true);
+      if(isRight(t)){
+        o.classList.add('right');
+        $('qFb').textContent = '정답! ⭕'; $('qFb').style.color = 'var(--ok)';
+        later(() => { cell.open = true; opened++; closeQ(); render(); if(opened >= CFG.items.length) finish(true); }, 650);
+      } else {
+        o.classList.add('wrong');
+        [...box.children].forEach(x => { if(isRight(x.dataset.v)) x.classList.add('right'); });
+        $('qFb').textContent = type === 'h2m' ? `오답! 정답은 "${ans}"` : `오답! 정답은 "${h}"` + (sameMeaning.length ? ' (같은 뜻·음의 한자도 정답이에요)' : '');
+        $('qFb').style.color = 'var(--bad)';
+        lives--; cell.wrong++;
+        $('qHearts').textContent = '♥'.repeat(lives) + '♡'.repeat(MAX_LIVES - lives);   // 오답 직후 하트 즉시 갱신
+        later(() => { closeQ(); render(); if(lives <= 0) finish(false); }, 1400);
+      }
+    };
+    box.appendChild(o);
+  });
+  $('qOverlay').classList.add('show');
+}
+function closeQ(){ $('qOverlay').classList.remove('show'); busy = false; }
+
+function flash(msg, ms){
+  busy = true; updateHintBtn();
+  $('iHanja').textContent = '💥'; $('iMean').textContent = msg;
+  $('iClose').style.display = 'none';
+  $('infoOverlay').classList.add('show');
+  later(() => { $('infoOverlay').classList.remove('show'); $('iClose').style.display = ''; busy = false; updateHintBtn(); }, ms || 1100);
+}
+
+// ---------- 힌트 (학생에게 공개된 정보만 사용) ----------
+function updateHintBtn(){
+  const b = $('hintBtn');
+  b.style.display = CFG.hints ? '' : 'none';
+  const lim = CFG.hintMax > 0;
+  b.textContent = '💡 힌트 (' + (lim ? Math.max(0, CFG.hintMax - hintsUsed) : '제한 없음') + ')';
+  const canRepeat = !!(lastHint && started && lastHint.sig === boardSig());   // 판이 그대로면 이전 힌트는 횟수가 0이어도 다시 볼 수 있음
+  b.disabled = !!(over || !started || busy || (lim && hintsUsed >= CFG.hintMax && !canRepeat));
+}
+
+function computeHint(){
+  const T = cells.length, M = CFG.mines;
+  const st = new Int8Array(T); let known = 0;
+  cells.forEach(c => { if(c.open){ if(c.mine){ st[c.i] = 2; known++; } else st[c.i] = 1; } });   // 깃발은 확정 정보로 쓰지 않음
+  const cons = [];
+  for(let i=0;i<T;i++){
+    if(st[i] !== 1) continue;
+    const u = nb[i].filter(j => st[j] === 0);
+    if(!u.length) continue;
+    const m = nb[i].filter(j => st[j] === 2).length;
+    cons.push({i, u, m, r: cells[i].n - m, n: cells[i].n, h: cells[i].item[0]});
+  }
+  const unknown = []; for(let i=0;i<T;i++) if(st[i] === 0) unknown.push(i);
+  const Mrem = M - known;
+  // 찾은 칸 목록에서 안내할 칸 하나를 고른다 (깃발을 잘못 꽂은 칸이 있으면 그것을 먼저)
+  const pick = fs => {
+    const wf = fs.find(f => f.kind === 'safe' && cells[f.i].flag);
+    if(wf) return {targets:[wf.i], src:wf.src, text:`🚩 깃발을 꽂은 칸 중에 지뢰가 아닌 칸이 있어요! 표시된 칸을 다시 확인해 보세요. ${wf.text}`};
+    const c = fs.filter(f => !cells[f.i].flag && !cells[f.i].open);
+    if(!c.length) return null;
+    const f = c.find(x => x.kind === 'safe') || c[0];
+    return {targets:[f.i], src:f.src, text:(f.kind === 'safe' ? '💡 노란 테두리 칸은 안전해요. ' : '💡 노란 테두리 칸은 지뢰예요. 깃발을 꽂아 보세요. ') + f.text};
+  };
+  let fs = [], h;
+  // 1단계: 숫자 하나로 판단 (0 또는 남은 지뢰 수 = 닫힌 칸 수)
+  cons.forEach(x => {
+    if(x.r === 0){
+      const txt = x.n === 0 ? `${x.h}의 숫자가 0이에요. 둘레에는 지뢰가 없어요.`
+        : `${x.h}의 숫자는 ${x.n}인데, 이미 드러난 지뢰가 ${x.m}개라서 둘레의 나머지 닫힌 칸에는 지뢰가 없어요.`;
+      x.u.forEach(j => fs.push({i:j, kind:'safe', src:[x.i], text:txt}));
+    } else if(x.r === x.u.length){
+      const txt = x.m ? `${x.h}의 숫자는 ${x.n}이고 이미 드러난 지뢰가 ${x.m}개예요. 남은 지뢰 ${x.r}개가 둘레의 닫힌 칸 ${x.u.length}개와 같아서 모두 지뢰예요.`
+        : `${x.h}의 숫자는 ${x.n}인데 둘레의 닫힌 칸이 ${x.u.length}개뿐이라서 모두 지뢰예요.`;
+      x.u.forEach(j => fs.push({i:j, kind:'mine', src:[x.i], text:txt}));
+    }
+  });
+  if((h = pick(fs))) return h;
+  // 2단계: 두 숫자 비교 (한쪽 닫힌 칸이 다른 쪽에 모두 포함될 때)
+  fs = [];
+  for(const A of cons) for(const B of cons){
+    if(A === B || A.u.length >= B.u.length || !A.u.every(j => B.u.includes(j))) continue;
+    const diff = B.u.filter(j => !A.u.includes(j)), d = B.r - A.r;
+    const base = `${A.h}와 ${B.h}를 비교해 보세요. ${A.h} 둘레의 닫힌 칸은 ${B.h} 둘레에도 모두 들어 있어요. (남은 지뢰 수: ${A.h} ${A.r}개, ${B.h} ${B.r}개) 그래서 ${B.h}에만 있는 칸 ${diff.length}개는 `;
+    if(d === 0) diff.forEach(j => fs.push({i:j, kind:'safe', src:[A.i, B.i], text: base + '지뢰가 없어요.'}));
+    else if(d === diff.length) diff.forEach(j => fs.push({i:j, kind:'mine', src:[A.i, B.i], text: base + '모두 지뢰예요.'}));
+  }
+  if((h = pick(fs))) return h;
+  // 3단계: 전체 지뢰 수 활용
+  fs = [];
+  if(unknown.length && Mrem === 0) unknown.forEach(j => fs.push({i:j, kind:'safe', src:[], text:`전체 지뢰 ${M}개가 모두 드러났어요. 남은 닫힌 칸에는 지뢰가 없어요.`}));
+  else if(unknown.length && Mrem === unknown.length) unknown.forEach(j => fs.push({i:j, kind:'mine', src:[], text:'남은 지뢰 수가 남은 닫힌 칸 수와 같아서 모두 지뢰예요.'}));
+  if((h = pick(fs))) return h;
+  // 4단계: 가능한 지뢰 배치를 모두 따져 보기 (가장 무거운 계산이라 마지막에만 실행)
+  const res = enumerateSafe(T, st, cells.map(c => c.n), nb, Mrem, performance.now() + 800);
+  if(!res) return {fail:true};
+  const why = (j, kind) => {
+    if(res.outside.includes(j) && res.outsideKind === kind)
+      return kind === 'safe' ? `전체 지뢰 ${M}개가 숫자들로 이미 모두 정해져서, 숫자와 떨어진 이 칸에는 지뢰가 없어요.` : '아직 찾지 못한 지뢰 수가 숫자와 떨어진 닫힌 칸 수와 같아서, 이 칸은 지뢰예요.';
+    return `여러 숫자를 함께 따져서 가능한 지뢰 배치를 모두 살펴보면, 이 칸은 항상 ${kind === 'safe' ? '안전' : '지뢰'}해요.`;
+  };
+  fs = [];
+  res.safe.forEach(j => fs.push({i:j, kind:'safe', src:cons.filter(x => x.u.includes(j)).map(x => x.i), text:why(j,'safe')}));
+  res.mines.forEach(j => fs.push({i:j, kind:'mine', src:cons.filter(x => x.u.includes(j)).map(x => x.i), text:why(j,'mine')}));
+  return pick(fs) || {none:true};
+}
+
+function boardSig(){ return cells.map(c => c.open ? 'o' : c.flag ? 'f' : 'c').join(''); }
+function useHint(){
+  if(over || busy || !started || !CFG.hints) return;
+  const sig = boardSig();
+  if(lastHint && lastHint.sig === sig){            // 판이 그대로면 같은 힌트를 다시 보여 주기만 하고 횟수는 차감하지 않음
+    hintState = lastHint.h; setStatus(lastHint.h.text + ' (같은 힌트예요. 횟수는 쓰지 않았어요.)', 'hint'); render(); return;
+  }
+  if(CFG.hintMax > 0 && hintsUsed >= CFG.hintMax) return;
+  const h = computeHint();
+  if(h.fail) return tempStatus('계산이 오래 걸려 힌트를 만들지 못했어요. 힌트 횟수는 쓰지 않았어요.', 'warn');
+  if(h.none){ hintState = null; setStatus('💡 지금 공개된 정보만으로는 확실한 칸이 없어요. 열린 숫자를 다시 살펴보세요. (힌트 횟수는 쓰지 않았어요)', 'hint'); render(); return; }
+  hintsUsed++; hintState = h; lastHint = {sig, h};
+  setStatus(h.text, 'hint');
+  render();
+}
+
+// ---------- 종료·복습 ----------
+function tally(){
+  const t = {f:0, r:0, m:0};
+  cells.forEach(c => { if(c.mine) return; if(c.open) (c.wrong ? t.r++ : t.f++); else t.m++; });
+  return t;
+}
+function finish(win){
+  over = true; busy = false; hintState = null; render();
+  $('reviewBtn').style.display = '';
+  const t = tally();
+  $('endTitle').textContent = win ? '🎉 모두 찾았어요!' : '💥 게임 오버';
+  $('endMsg').innerHTML = (win
+    ? `한자 ${CFG.items.length}개를 모두 열었어요. 남은 기회: ${'♥'.repeat(lives)}`
+    : `열린 한자 ${opened} / ${CFG.items.length}<br>못 연 한자는 판에서 흐리게 보여요. 눌러서 뜻과 음을 확인해 보세요.`)
+    + `<br><span style="font-size:.9rem">첫 시도 정답 <b style="color:var(--ok)">${t.f}</b> · 오답 후 정답 <b style="color:#9a5b00">${t.r}</b> · 미해결 <b style="color:var(--bad)">${t.m}</b></span>`;
+  $('endOverlay').classList.add('show');
+}
+
+function openReview(filter){
+  filter = filter || 'all';
+  const t = tally();
+  $('rvSum').innerHTML = `<span class="f">첫 시도 정답 ${t.f}</span><span class="r">오답 후 정답 ${t.r}</span><span class="m">미해결 ${t.m}</span>`;
+  $('rvAll').classList.toggle('on', filter === 'all');
+  $('rvNeed').classList.toggle('on', filter === 'need');
+  const grid = $('rvGrid'); grid.innerHTML = '';
+  CFG.items.forEach(it => {
+    const c = cells.find(x => x.item === it);
+    const cat = !c || !c.open ? 'm' : (c.wrong ? 'r' : 'f');
+    if(filter === 'need' && cat === 'f') return;
+    const label = cat === 'f' ? '첫 시도 정답' : cat === 'r' ? `오답 후 정답 (오답 ${c.wrong}회)` : (c && c.wrong ? `미해결 (오답 ${c.wrong}회)` : '미해결');
+    const d = document.createElement('div'); d.className = cat;
+    d.innerHTML = `<b>${hz(it[0], 'tile')}</b><span>${esc(it[1])}</span><em>${label}</em>`;
+    grid.appendChild(d);
+  });
+  if(!grid.children.length) grid.innerHTML = '<div class="f" style="grid-column:1/-1">복습할 한자가 없어요. 모두 첫 시도에 맞혔어요! 🎉</div>';
+  $('reviewOverlay').classList.add('show');
+}
+
+$('endNew').onclick = newGame;
+$('endClose').onclick = () => $('endOverlay').classList.remove('show');
+$('endReview').onclick = () => { $('endOverlay').classList.remove('show'); openReview('all'); };
+$('reviewBtn').onclick = () => openReview('all');
+$('rvAll').onclick = () => openReview('all');
+$('rvNeed').onclick = () => openReview('need');
+$('rvClose').onclick = () => $('reviewOverlay').classList.remove('show');
+$('iClose').onclick = () => $('infoOverlay').classList.remove('show');
+$('newBtn').onclick = newGame;
+$('modeSel').onchange = newGame;
+$('hintBtn').onclick = useHint;
+$('flagBtn').onclick = () => { if(over || busy) return; flagMode = !flagMode; render(); };
+$('failGo').onclick = () => { $('failOverlay').classList.remove('show'); busy = false; if(pendingFirst){ const c = pendingFirst; pendingFirst = null; step(c); } };
+$('failRetry').onclick = () => { $('failOverlay').classList.remove('show'); busy = false; if(pendingFirst){ const c = pendingFirst; pendingFirst = null; startGame(c); } };
+
+// ---------- 교사용 ----------
+const HAN = /^\p{Script=Han}+$/u;
+function parseText(t){
+  const items = [], errors = [], warns = [], seenH = new Map(), seenM = new Map();
+  t.split(/\r?\n/).forEach((raw, idx) => {
+    const line = raw.trim(); if(!line) return;
+    const no = idx + 1;
+    const seps = (line.match(/[,\t，]/g) || []).length;
+    if(seps === 0){ errors.push(`${no}번째 줄 "${line}": 쉼표(,)로 한자와 뜻·음을 나눠 주세요.`); return; }
+    if(seps > 1){ errors.push(`${no}번째 줄 "${line}": 쉼표가 ${seps}개예요. "한자,뜻 음" 형태로 쉼표를 한 번만 써 주세요.`); return; }
+    const m = line.match(/^(.*?)\s*[,\t，]\s*(.*)$/);
+    const h = m[1].trim(), mean = m[2].trim().replace(/\s+/g,' ');
+    if(!h || !mean){ errors.push(`${no}번째 줄 "${line}": 한자나 뜻·음이 비어 있어요.`); return; }
+    if(!HAN.test(h)){ errors.push(`${no}번째 줄: "${h}"은(는) 한자가 아니에요. 한자 또는 한자어만 입력해 주세요.`); return; }
+    if(!/[가-힣]/.test(mean)){ errors.push(`${no}번째 줄: 뜻·음 "${mean}"에 한글이 없어요.`); return; }
+    if(seenH.has(h)){ errors.push(`${no}번째 줄: 한자 "${h}"가 ${seenH.get(h)}번째 줄과 중복돼요.`); return; }
+    seenH.set(h, no);
+    if(seenM.has(mean)) warns.push(`${no}번째 줄: 뜻·음 "${mean}"이 ${seenM.get(mean)}번째 줄과 같아요. (보기에서는 한 번만 나오고, '뜻·음 → 한자' 문제에서는 둘 다 정답으로 인정해요)`);
+    else seenM.set(mean, no);
+    items.push([h, mean]);
+  });
+  return {items, errors, warns};
+}
+function fillTeacher(){
+  $('dataText').value = CFG.items.map(x => x[0] + ',' + x[1]).join('\n');
+  $('mineNum').value = CFG.mines;
+  $('safeMark').checked = !!CFG.safeMark;
+  $('qtypeSel').value = CFG.qtype || 'h2m';
+  $('hintOn').checked = !!CFG.hints;
+  $('hintMax').value = CFG.hintMax;
+  $('modeSel').value = CFG.mode === 'learn' ? 'learn' : 'normal';
+}
+function readInt(id){ const raw = $(id).value.trim(); const n = Number(raw); return (raw !== '' && Number.isInteger(n)) ? n : NaN; }
+function readTeacher(){
+  const {items, errors, warns} = parseText($('dataText').value);
+  const mines = readInt('mineNum'), hintMax = readInt('hintMax');
+  if(items.length < 8) errors.push('한자는 8개 이상 입력해 주세요.');
+  if(items.length > MAX_ITEMS) errors.push(`한자는 ${MAX_ITEMS}개 이하로 입력해 주세요. (현재 ${items.length}개)`);
+  if(new Set(items.map(x => x[1])).size < 4) errors.push('서로 다른 뜻·음이 4개 이상 필요해요. (4지선다 보기 때문)');
+  const maxM = Math.min(MAX_MINES, Math.floor(items.length/2));
+  if(Number.isNaN(mines)) errors.push('지뢰 수는 정수(소수 불가)로 입력해 주세요.');
+  else if(mines < 1 || mines > maxM) errors.push(`지뢰 수는 1~${Math.max(1,maxM)}개로 입력해 주세요. (한자 수의 절반, 최대 ${MAX_MINES}개)`);
+  if(Number.isNaN(hintMax) || hintMax < 0 || hintMax > 20) errors.push('힌트 횟수는 0~20 사이의 정수로 입력해 주세요. (0 = 제한 없음)');
+  const rows = errors.map(e => `<div class="e">⚠ ${esc(e)}</div>`).concat(warns.map(w => `<div class="w">• ${esc(w)}</div>`));
+  if(!errors.length) rows.unshift(`<div class="o">✔ 한자 ${items.length}개, 지뢰 ${mines}개 — 문제 없어요.</div>`);
+  $('tmsg').innerHTML = rows.join('');
+  if(errors.length) return null;
+  return {items, mines, hintMax, safeMark: $('safeMark').checked, hints: $('hintOn').checked, qtype: $('qtypeSel').value};
+}
+$('applyBtn').onclick = () => {
+  const r = readTeacher(); if(!r) return;
+  Object.assign(CFG, {items:r.items, mines:r.mines, safeMark:r.safeMark, hints:r.hints, hintMax:r.hintMax, qtype:r.qtype});
+  newGame();
+};
+$('saveBtn').onclick = () => {
+  const r = readTeacher(); if(!r) return;
+  const cfg = JSON.stringify({student:true, mines:r.mines, safeMark:r.safeMark, mode:$('modeSel').value, qtype:r.qtype, hints:r.hints, hintMax:r.hintMax, items:r.items}).replace(/</g,'\\u003c');
+  const html = '<!DOCTYPE html>\n' + ORIGINAL.replace(/\/\*CFG_START\*\/[\s\S]*?\/\*CFG_END\*\//, () => '/*CFG_START*/' + cfg + '/*CFG_END*/');
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '한자_지뢰찾기_학생용.html';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+if(CFG.student){ $('teacher').style.display = 'none'; $('modeSel').value = CFG.mode === 'learn' ? 'learn' : 'normal'; }
+else fillTeacher();
+newGame();
+</script>
+</body>
+</html>
