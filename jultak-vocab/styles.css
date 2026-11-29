@@ -244,7 +244,8 @@ body{
 
 /* ---------- CROSSWORD ---------- */
 .xw-wrap{display:grid;gap:14px;grid-template-columns:1fr;padding-bottom:30px}
-@media(min-width:780px){.xw-wrap{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+@media(min-width:780px){.xw-wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .xw-board-col{position:sticky;top:10px;align-self:start}}
 .grid-wrap{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
 .xw-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;aspect-ratio:1/1;max-width:560px;margin:0 auto;touch-action:manipulation}
 .xc{
@@ -277,7 +278,7 @@ body{
 
 .xw-clues{display:grid;gap:10px;grid-template-columns:1fr}
 @media(min-width:520px){.xw-clues{grid-template-columns:1fr 1fr}}
-@media(min-width:780px){.xw-clues{grid-template-columns:1fr;max-height:78vh;overflow:auto;padding-right:4px}}
+@media(min-width:780px){.xw-clues{grid-template-columns:1fr}}
 .clue-box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 13px;box-shadow:var(--shadow-sm)}
 .clue-head{font-size:12px;font-weight:900;color:#9A7FB2;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .clue-item{display:flex;gap:8px;padding:7px 8px;border-radius:11px;cursor:pointer;transition:.12s;font-size:13px;line-height:1.5}
