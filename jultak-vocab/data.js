@@ -386,14 +386,14 @@ const XWORDS = {
     },
     entries: [
       { num: 1, dir: "across", row: 0, col: 1, len: 3, answer: "강낭콩", clue: "흰색, 분홍색 또는 갈색의 길쭉한 콩" },
-      { num: 2, dir: "across", row: 0, col: 5, len: 3, answer: "물줄기", clue: "강물이 뻗어 흘러가는 줄기" },
+      { num: 2, dir: "across", row: 0, col: 5, len: 3, answer: "강줄기", alt: ["물줄기"], clue: "강물이 뻗어 흘러가는 줄기", note: "‘물줄기’도 정답으로 인정돼요!" },
       { num: 5, dir: "across", row: 3, col: 1, len: 2, answer: "거래", clue: "이익을 얻으려고 물건을 주고 받거나 사고파는 일" },
       { num: 6, dir: "across", row: 3, col: 6, len: 2, answer: "물건", clue: "만지거나 볼 수 있는 모양을 갖춘 모든 것 (예: 남의 ○○을/를 함부로 만지면 안 돼요.)" },
       { num: 8, dir: "across", row: 4, col: 0, len: 2, answer: "김치", clue: "소금에 절인 배추에 양념을 넣고 버무린 뒤 발효시킨 우리나라 전통 음식" },
       { num: 9, dir: "across", row: 4, col: 7, len: 2, answer: "축소", clue: "모양이나 크기를 줄여서 작게 만든 것 (반) 확대" },
       { num: 10, dir: "across", row: 5, col: 1, len: 2, answer: "대감", clue: "조선 시대에 높은 벼슬아치를 이르던 말" },
       { num: 11, dir: "across", row: 5, col: 6, len: 2, answer: "꿀물", clue: "꿀을 탄 물" },
-      { num: 14, dir: "across", row: 8, col: 1, len: 3, answer: "수숫대", clue: "수수나 옥수수의 줄기 (비) 수숫대" },
+      { num: 14, dir: "across", row: 8, col: 1, len: 3, answer: "수수깡", alt: ["수숫대"], clue: "수수나 옥수수의 줄기 (비) 수숫대", note: "‘수숫대’도 정답으로 인정돼요!" },
       { num: 15, dir: "across", row: 8, col: 5, len: 3, answer: "개구리", clue: "논이나 연못에 살고 꼬리가 없으며, 뒷다리가 긴 양서류 동물" },
 
       { num: 1, dir: "down", row: 0, col: 1, len: 2, answer: "강남", clue: "서울에서 한강 남쪽 지역을 이르는 말" },
