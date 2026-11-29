@@ -295,6 +295,7 @@
     const q = st.questions[run.qi];
     run.busy = false;
     run.hintUsed = false;
+    run.wrongCount = 0;
     updateQuizBar();
 
     const wrap = $("#quizStage");
@@ -354,7 +355,8 @@
       setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
       actions.innerHTML = `
         <button class="btn btn-primary" id="qCheck">확인</button>
-        <button class="btn btn-hint" id="qHint">💡 힌트</button>`;
+        <button class="btn btn-hint" id="qHint">💡 힌트</button>
+        <button class="btn btn-ghost" id="qReveal">정답 보기</button>`;
       $("#qCheck", card).onclick = () => checkWrite(q);
       $("#qHint", card).onclick = () => useHint(q);
     }
@@ -372,21 +374,26 @@
       $$(".opt", card).forEach(b => {
         b.onclick = () => checkChoice(q, b, opts[Number(b.dataset.i)], b.dataset.i);
       });
-      actions.innerHTML = `<button class="btn btn-hint" id="qHint">💡 힌트</button>`;
+      actions.innerHTML = `<button class="btn btn-hint" id="qHint">💡 힌트</button>
+        <button class="btn btn-ghost" id="qReveal">정답 보기</button>`;
       $("#qHint", card).onclick = () => useHint(q);
     }
 
     if (q.type === "match") {
       body.innerHTML = `<div class="match-wrap" id="matchWrap"></div>`;
       buildMatch(q, $("#matchWrap", card));
-      actions.innerHTML = `<button class="btn btn-hint" id="qHint">💡 힌트</button>`;
+      actions.innerHTML = `<button class="btn btn-hint" id="qHint">💡 힌트</button>
+        <button class="btn btn-ghost" id="qReveal">정답 보기</button>`;
       $("#qHint", card).onclick = () => useHint(q);
     }
 
     if (q.type === "maze") {
-      actions.innerHTML = `<button class="btn btn-ghost" id="qSkip">건너뛰기</button>`;
+      actions.innerHTML = `<button class="btn btn-mint" id="qSkip">다음 →</button>`;
       $("#qSkip", card).onclick = () => nextQuestion();
     }
+
+    const rev = $("#qReveal", card);
+    if (rev) rev.onclick = () => revealAnswer(q);
   }
 
   function esc(s) {
@@ -441,12 +448,71 @@
     }
   }
 
+  function answerText(q) {
+    if (q.type === "match") return (q.pairs || []).map(p => p[1]).join(", ");
+    if (Array.isArray(q.ans)) return q.ans[0] || "";
+    return q.ans || "";
+  }
+
+  /* 정답 보기 — 점수는 없지만 정답·한자 풀이를 바로 보여 줍니다 */
+  function revealAnswer(q) {
+    if (!run || run.busy) return;
+    run.busy = true;
+    const items = q.count == null ? 1 : q.count;
+    run.combo = 0;
+    run.done += items;
+    updateQuizBar();
+    buzz();
+    lockQuestion();
+    if (q.type === "choice" || q.type === "imgchoice" || q.type === "ox") {
+      $$("#quizStage .opt").forEach(b => {
+        const label = b.querySelector("span:last-child");
+        if (label && norm(label.textContent) === norm(q.ans)) {
+          b.classList.remove("dim");
+          b.classList.add("right");
+        }
+      });
+    }
+    const noScore = " <span style='opacity:.75;font-weight:600'>(점수는 더하지 않아요)</span>";
+    if (q.type === "match") {
+      feedback("reveal", "정답은 " + (q.pairs || []).map(p => `<b>${esc(p[1])}</b> <span style='opacity:.75'>(${esc(p[0])})</span>`).join(" · ") + " 이에요." + noScore);
+    } else {
+      feedback("reveal", `정답은 <b>${esc(answerText(q))}</b> 이에요.` +
+        (q.hint ? ` <span style='opacity:.75'>— ${esc(q.hint)}</span>` : "") + noScore);
+    }
+    const cards = hanjaCardsFor(qAnswerWords(q));
+    if (cards) {
+      const fb = $("#qFeedback", $("#quizStage"));
+      if (fb) fb.insertAdjacentHTML("beforeend", cards);
+    }
+    const actions = $("#qActions", $("#quizStage"));
+    if (actions) {
+      actions.innerHTML = `<button class="btn btn-mint" id="qNext">다음 →</button>`;
+      $("#qNext", actions).onclick = () => nextQuestion();
+    }
+  }
+
+  function lockQuestion() {
+    const card = $("#quizStage .qcard");
+    if (!card) return;
+    $$(".opt", card).forEach(b => { b.classList.add("dim"); b.disabled = true; });
+    const inp = $("#qInput", card);
+    if (inp) inp.disabled = true;
+  }
+
   function wrong(node) {
     run.combo = 0;
+    run.wrongCount = (run.wrongCount || 0) + 1;
     updateQuizBar();
     buzz();
     if (node) { node.classList.add("wrong"); setTimeout(() => node.classList.remove("wrong"), 420); }
-    feedback("bad", "아쉬워요! 다시 도전해 볼까요? 💪 <span style='opacity:.75'>(콤보가 초기화되었어요)</span>");
+    if (run.wrongCount >= 2) {
+      const q = run.stage.questions[run.qi];
+      feedback("bad", "아쉬워요! 두 번 틀렸으니 정답을 확인하고 넘어갈게요.");
+      setTimeout(() => revealAnswer(q), 550);
+      return;
+    }
+    feedback("bad", "아쉬워요! 다시 도전해 볼까요? 💪 <span style='opacity:.75'>(콤보가 초기화되었어요 · 한 번 더 틀리면 정답을 보여 줘요)</span>");
     const input = $("#qInput", $("#quizStage"));
     if (input) { try { input.focus({ preventScroll: true }); } catch (e) {} }
   }

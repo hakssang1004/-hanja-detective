@@ -229,6 +229,7 @@ body{
 .feedback.show{display:block;animation:cardIn .25s ease both}
 .feedback.ok{background:#EFFBF5;color:#1F6F54;border:1.5px solid #BFEBD8}
 .feedback.bad{background:#FFF3F0;color:#B4462F;border:1.5px solid #F7CFC6}
+.feedback.reveal{background:#FFF9EA;color:#7E5C16;border:1.5px solid #F3DFAE}
 
 /* match */
 .match-wrap{display:grid;gap:10px;margin-top:16px;grid-template-columns:1fr 1fr}
