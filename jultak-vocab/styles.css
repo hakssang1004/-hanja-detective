@@ -130,7 +130,7 @@ body::after{
 .topbar{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
   padding:9px 4px 11px;background:linear-gradient(180deg,rgba(255,248,243,.97),rgba(255,248,243,.86));
-  backdrop-filter:blur(8px);margin:-18px -16px 12px;padding-left:16px;padding-right:16px;
+  margin:-18px -16px 12px;padding-left:16px;padding-right:16px;
 }
 .icon-btn{
   flex:none;width:40px;height:40px;border-radius:13px;border:1.5px solid var(--line);background:#fff;
@@ -295,7 +295,7 @@ body::after{
 
 /* ---------- OVERLAY / CLEAR ---------- */
 .overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
-  background:rgba(76,67,88,.34);backdrop-filter:blur(4px);animation:fadeIn .2s ease both}
+  background:rgba(76,67,88,.42);animation:fadeIn .2s ease both}
 .clear-card{
   width:100%;max-width:400px;background:#fff;border-radius:28px;padding:28px 22px 22px;text-align:center;
   box-shadow:0 24px 60px rgba(76,67,88,.3);animation:cardIn .35s cubic-bezier(.2,1.4,.4,1) both;

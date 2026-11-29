@@ -34,9 +34,9 @@
   STAGES.forEach(st => {
     let sec = "", bank = null;
     st.questions.forEach(q => {
-      if (q.sec) sec = q.sec;
+      if (q.sec) { sec = q.sec; bank = q.bank || null; }
       if (q.bank) bank = q.bank;
-      if (!q.sec) q.sec = sec;
+      q.sec = sec;
       if (!q.bank) q.bank = bank;
     });
     st.total = st.questions.reduce((a, q) => a + (q.count || 0), 0);
@@ -332,7 +332,7 @@
     run.done += items;
     updateQuizBar();
     buzz();
-    const answer = (q.ans && q.ans[0]) ? q.ans[0] : shown;
+    const answer = Array.isArray(q.ans) ? (q.ans[0] || shown) : (q.ans || shown);
     feedback("ok",
       `정답이에요! <b>${esc(answer)}</b> &nbsp;<span style="opacity:.8">+${gain}점` +
       (bonus ? ` (콤보 +${bonus})` : "") + `</span>` +
