@@ -173,7 +173,7 @@ body{
 }
 .ptile.blank{border-style:dashed;color:#C9BBD6;background:#fff}
 .qimg{margin:2px 0 14px}
-.qimg img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:16px;
+.qimg img{display:block;width:100%;max-width:520px;margin:0 auto;border-radius:16px;
   border:1.5px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
 .jamo{
   display:inline-flex;gap:8px;margin:14px 0 2px;flex-wrap:wrap;

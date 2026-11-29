@@ -283,6 +283,8 @@
     addScore(-3);
     feedback("ok", "💡 <b>힌트</b> " + esc(q.hint || "정답의 뜻을 다시 생각해 보세요.") +
       (q.jamo ? ` <span style="opacity:.7">(초성 ${esc(q.jamo.join(" "))})</span>` : ""));
+    const inp = $("#qInput", $("#quizStage"));
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   function checkWrite(q) {
