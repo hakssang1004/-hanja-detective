@@ -276,6 +276,9 @@ body{
 #xwInput:focus{border-color:#C3A8EE;background:#fff;box-shadow:0 0 0 4px #F3ECFF}
 #xwCheck,#xwHint{padding:11px 14px;font-size:13.5px;border-radius:13px}
 .xw-msg{font-size:12.5px;font-weight:700;min-height:17px;margin-top:7px;color:var(--ink-soft)}
+.xw-msg-t{display:block}
+.xw-guide{display:block;margin-top:2px;font-size:11.5px;font-weight:800;color:var(--ink-soft)}
+.xw-next{width:100%;margin-top:8px;font-size:14px;padding:11px 16px;animation:nextPulse 1.8s ease-in-out infinite}
 .xw-msg.ok{color:#1F6F54}
 .xw-msg.bad{color:#B4462F}
 

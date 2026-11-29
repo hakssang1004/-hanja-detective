@@ -706,7 +706,7 @@
     if (e && (force || xw.st.solved.includes(entryKey(e)))) {
       const card = hanjaCardsFor([e.answer]);
       box.innerHTML = card
-        ? `<details class="hj-details"><summary>📖 ‘${esc(e.answer)}’ 한자 음·뜻 보기</summary>${card}</details>`
+        ? `<details class="hj-details"${force ? " open" : ""}><summary>📖 ‘${esc(e.answer)}’ 한자 음·뜻 보기</summary>${card}</details>`
         : "";
     } else if (force === false) {
       box.innerHTML = "";
@@ -866,6 +866,7 @@
     // 입력창에 현재까지의 글자
     const cur = e.cells.map(([r, c]) => xw.st.cells[cellKey(r, c)] || "").join("");
     const input = $("#xwInput");
+    input.disabled = false;
     input.value = cur.replace(/·/g, "");
     input.maxLength = e.len;
     const clen = e.spare ? (e.answer || "").length : e.len;
@@ -916,15 +917,24 @@
       addScore(12 + bonus);
       store.played = (store.played || 0) + 1;
       save();
-      msgXW(`정답! ${e.answer}  +${12 + bonus}점 🎉`, "ok");
       renderXWHanja(e, true);
       updateXWBar();
       buildClues();
       paintGrid();
       buzz();
+      /* 정답을 확인한 뒤 ‘다음 열쇠 →’(마지막 낱말이면 ‘퍼즐 완료 →’)를 눌러 넘어갑니다.
+         저절로 다른 열쇠로 넘어가지 않아요. */
       const nextE = xw.data.entries.find(x => !xw.st.solved.includes(entryKey(x)));
-      if (!nextE) { xwComplete(); return; }
-      selectEntry(nextE);
+      const inp = $("#xwInput");
+      inp.value = "";
+      inp.disabled = true;
+      msgXW(`정답! ${e.answer}  +${12 + bonus}점 🎉`, "ok", {
+        label: nextE ? "다음 열쇠 →" : "퍼즐 완료 →",
+        fn: () => {
+          if (nextE) { inp.disabled = false; selectEntry(nextE); }
+          else xwComplete();
+        }
+      });
     } else {
       xw.combo = 0;
       updateXWBar();
@@ -958,10 +968,15 @@
     msgXW(`힌트! ${idx + 1}번째 글자는 ‘${answer[idx]}’`, "ok");
   }
 
-  function msgXW(text, kind) {
+  function msgXW(text, kind, action) {
     const m = $("#xwMsg");
-    m.textContent = text;
     m.className = "xw-msg " + (kind || "");
+    if (!action) { m.textContent = text; return; }
+    m.innerHTML = `<span class="xw-msg-t">${esc(text)}</span>
+      <span class="xw-guide">한자 뜻을 확인한 뒤 아래 버튼을 눌러 이어 가세요.</span>
+      <button class="btn btn-primary xw-next" id="xwNext">${esc(action.label)}</button>`;
+    const btn = $("#xwNext", m);
+    if (btn) btn.onclick = action.fn;
   }
 
   function updateXWBar() {
