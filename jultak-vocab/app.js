@@ -873,6 +873,8 @@
     input.placeholder = `${clen}칸 · 답을 쓰고 확인!`;
     $("#xwMsg").textContent = e.note || "";
     $("#xwMsg").className = "xw-msg";
+    const acts = $("#xwActions");
+    if (acts) acts.innerHTML = "";
     if (xw.st.solved.includes(entryKey(e))) renderXWHanja(e);
     // 열쇠 목록 하이라이트
     $$("#xwClues .clue-item").forEach(i => i.classList.toggle("active", i.dataset.key === entryKey(e)));
@@ -970,12 +972,15 @@
 
   function msgXW(text, kind, action) {
     const m = $("#xwMsg");
+    const acts = $("#xwActions");
     m.className = "xw-msg " + (kind || "");
+    if (acts) acts.innerHTML = "";
     if (!action) { m.textContent = text; return; }
     m.innerHTML = `<span class="xw-msg-t">${esc(text)}</span>
-      <span class="xw-guide">한자 뜻을 확인한 뒤 아래 버튼을 눌러 이어 가세요.</span>
-      <button class="btn btn-primary xw-next" id="xwNext">${esc(action.label)}</button>`;
-    const btn = $("#xwNext", m);
+      <span class="xw-guide">한자 뜻을 확인한 뒤 아래 버튼을 눌러 이어 가세요.</span>`;
+    if (!acts) return;
+    acts.innerHTML = `<button class="btn btn-primary xw-next" id="xwNext">${esc(action.label)}</button>`;
+    const btn = $("#xwNext", acts);
     if (btn) btn.onclick = action.fn;
   }
 
