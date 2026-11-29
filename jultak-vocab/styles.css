@@ -470,8 +470,8 @@ body{
 .reveal-guide::before{content:"👇 "}
 .btn-next{width:100%;font-size:16px;padding:15px 18px;animation:nextPulse 1.8s ease-in-out infinite}
 @keyframes nextPulse{
-  0%,100%{box-shadow:0 6px 16px rgba(228,87,127,.3);transform:none}
-  50%{box-shadow:0 9px 24px rgba(228,87,127,.5);transform:translateY(-1px)}
+  0%,100%{box-shadow:0 6px 16px rgba(228,87,127,.3)}
+  50%{box-shadow:0 10px 26px rgba(228,87,127,.55)}
 }
 @media (prefers-reduced-motion:reduce){.btn-next{animation:none}}
 .ans-flag{display:inline-block;margin-top:5px;font-weight:900;letter-spacing:-.2px}
