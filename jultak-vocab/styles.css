@@ -384,6 +384,8 @@ body{
 .hj-char .hj-eum{font-size:12px;font-weight:900;color:#D9618C}
 .hj-def{font-size:12.5px;line-height:1.62;color:#5A5069}
 .hj-def b{font-size:11px;font-weight:900;color:#9A86C9;margin-right:5px}
+.hj-ex{font-size:11.5px;line-height:1.55;color:#6E647F;margin-top:5px}
+.hj-ex b{font-size:10.5px;font-weight:900;color:#B79A6A;margin-right:4px}
 .hj-note{font-size:11.5px;line-height:1.55;color:#8B7F99;margin-top:6px;padding-top:6px;border-top:1px dashed #EFE4DA}
 
 .xw-hanja{margin-top:8px}
@@ -430,6 +432,8 @@ body{
 .di-char i{font-size:10px;font-weight:700;color:#8A7B9D;font-style:normal}
 .di-char em{font-size:11px;font-weight:900;color:#D9618C;font-style:normal}
 .di-def{font-size:11.5px;line-height:1.55;color:#5A5069}
+.di-ex{font-size:10.5px;line-height:1.5;color:#6E647F;margin-top:4px}
+.di-ex::before{content:"";}
 .di-note{font-size:10.5px;line-height:1.5;color:#8B7F99;margin-top:5px}
 
 /* 인쇄: 완주 인증서만 깔끔하게 (게임 화면 인쇄/PDF 저장에는 영향 없음) */

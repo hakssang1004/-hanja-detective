@@ -87,6 +87,7 @@
       <div class="hj-cap">📖 한자 음·뜻</div>
       ${chars ? `<div class="hj-chars">${chars}</div>` : ""}
       <div class="hj-def"><b>사전 뜻</b> ${esc(entry.def || "")}</div>
+      ${entry.ex ? `<div class="hj-ex"><b>예</b> ${esc(entry.ex)}</div>` : ""}
       ${entry.note ? `<div class="hj-note">${esc(entry.note)}</div>` : ""}
     </div>`;
   }
@@ -241,6 +242,7 @@
           ${e.chars && e.chars.length ? `<div class="di-chars">` + e.chars.map(([c, hun, eum]) =>
             `<span class="di-char"><b>${esc(c)}</b><i>${esc(hun)}</i><em>${esc(eum)}</em></span>`).join("") + `</div>` : ""}
           <div class="di-def">${esc(e.def || "")}</div>
+          ${e.ex ? `<div class="di-ex">예: ${esc(e.ex)}</div>` : ""}
           ${e.note ? `<div class="di-note">${esc(e.note)}</div>` : ""}
         </div>`).join("");
       return head + `<div class="dict-grid">${items}</div>`;
@@ -475,10 +477,12 @@
     }
     const noScore = " <span style='opacity:.75;font-weight:600'>(점수는 더하지 않아요)</span>";
     if (q.type === "match") {
-      feedback("reveal", "정답은 " + (q.pairs || []).map(p => `<b>${esc(p[1])}</b> <span style='opacity:.75'>(${esc(p[0])})</span>`).join(" · ") + " 이에요." + noScore);
+      feedback("reveal", "정답은 " + (q.pairs || []).map(p => `<b>${esc(p[1])}</b> <span style='opacity:.75'>(${esc(p[0])})</span>`).join(" · ") + " 이에요." +
+        (q.explain ? `<br><span style='opacity:.9'>${esc(q.explain)}</span>` : "") + noScore);
     } else {
       feedback("reveal", `정답은 <b>${esc(answerText(q))}</b> 이에요.` +
-        (q.hint ? ` <span style='opacity:.75'>— ${esc(q.hint)}</span>` : "") + noScore);
+        (q.explain ? `<br><span style='opacity:.9'>${esc(q.explain)}</span>` :
+          (q.hint ? ` <span style='opacity:.75'>— ${esc(q.hint)}</span>` : "")) + noScore);
     }
     const cards = hanjaCardsFor(qAnswerWords(q));
     if (cards) {

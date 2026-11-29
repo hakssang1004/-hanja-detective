@@ -133,7 +133,7 @@ th{color:#8B7F99;font-size:12px;font-weight:700}
       return "<tr><td><b>" + esc(e.word) + "</b>" + (e.kind ? " <span class='tag'>" + esc(e.kind) + "</span>" : "") +
         "</td><td><b style='color:#D95D89'>" + (e.hanja ? esc(e.hanja) : "—") + "</b></td>" +
         "<td>" + (chars || "—") + "</td>" +
-        "<td>" + esc(e.def || "") + (e.note ? "<div style='font-size:11.5px;color:#9B8FA8;margin-top:3px'>" + esc(e.note) + "</div>" : "") + "</td></tr>";
+        "<td>" + esc(e.def || "") + (e.ex ? "<div style='font-size:11.5px;color:#6E647F;margin-top:3px'>예: " + esc(e.ex) + "</div>" : "") + (e.note ? "<div style='font-size:11.5px;color:#9B8FA8;margin-top:3px'>" + esc(e.note) + "</div>" : "") + "</td></tr>";
     }).join("");
     return "<h3 style='font-size:13.5px;color:#8C74C4;margin:16px 0 6px'>" + esc(TITLES[st] || ("STAGE " + st)) + "</h3>" +
       "<table><tr><th>어휘</th><th>한자</th><th>글자별 음·뜻</th><th>사전 뜻</th></tr>" + rows + "</table>";
