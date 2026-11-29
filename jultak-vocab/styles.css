@@ -353,9 +353,19 @@ body{
 .stat b{display:block;font-size:20px;font-weight:900;color:#7C6CD8}
 .stat span{font-size:11px;font-weight:700;color:var(--ink-soft)}
 
+/* 인쇄: 완주 인증서만 깔끔하게 (게임 화면 인쇄/PDF 저장에는 영향 없음) */
 @media print{
-  body::after,.bg-deco,.topbar,.final-hero,.home-tools,.foot-note,.cert-form,.btn,.mini-btn{display:none !important}
-  #app{max-width:none;padding:0}
-  .cert{border:2.5px solid #D9C7B4;box-shadow:none;page-break-inside:avoid}
-  .screen.hidden{display:none !important}
+  body.printing-cert #screen-home,
+  body.printing-cert #screen-quiz,
+  body.printing-cert #screen-xw,
+  body.printing-cert .bg-deco,
+  body.printing-cert .final-hero,
+  body.printing-cert .cert-form,
+  body.printing-cert .home-tools,
+  body.printing-cert .foot-note,
+  body.printing-cert .stat-row,
+  body.printing-cert .btn,
+  body.printing-cert .mini-btn{display:none !important}
+  body.printing-cert #app{max-width:none;padding:0}
+  body.printing-cert .cert{border:2.5px solid #D9C7B4;box-shadow:none;page-break-inside:avoid}
 }

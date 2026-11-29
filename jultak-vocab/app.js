@@ -786,7 +786,10 @@
       $("#certNo").textContent = store.studentId || "학번";
       toast("저장했어요! 🎓");
     };
-    $("#printCert").onclick = () => window.print();
+    $("#printCert").onclick = () => {
+      document.body.classList.add("printing-cert");
+      setTimeout(() => { window.print(); document.body.classList.remove("printing-cert"); }, 60);
+    };
     $("#backHome").onclick = () => { renderHome(); show("home"); };
   }
 
