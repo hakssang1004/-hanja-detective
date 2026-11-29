@@ -33,7 +33,6 @@ body{
     radial-gradient(circle at 90% 94%, #EFE8FF 0%, transparent 36%),
     radial-gradient(circle at 6% 92%, #E8FBF2 0%, transparent 34%),
     var(--cream);
-  background-attachment:fixed;
   min-height:100vh;
   word-break:keep-all;
   overflow-wrap:anywhere;
