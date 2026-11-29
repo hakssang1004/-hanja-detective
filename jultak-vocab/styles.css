@@ -28,6 +28,7 @@ body{
   font-family:"Noto Sans KR","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,-apple-system,sans-serif;
   color:var(--ink);
   background:
+    radial-gradient(#EADFD5 1px, transparent 1px) 0 0/22px 22px,
     radial-gradient(circle at 10% 4%, #FFE7F1 0%, transparent 34%),
     radial-gradient(circle at 92% 2%, #E4F2FF 0%, transparent 32%),
     radial-gradient(circle at 90% 94%, #EFE8FF 0%, transparent 36%),
@@ -39,11 +40,7 @@ body{
   -webkit-text-size-adjust:100%;
 }
 .bg-deco{display:none}
-body::after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(#EADFD5 1px,transparent 1px);
-  background-size:22px 22px;opacity:.55;
-}
+
 
 #app{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:18px 16px 40px}
 .screen{animation:fadeIn .32s ease both}
