@@ -609,7 +609,8 @@
     const input = $("#xwInput");
     input.value = cur.replace(/·/g, "");
     input.maxLength = e.len;
-    input.placeholder = `${e.len}칸 · 답을 쓰고 확인!`;
+    const clen = e.spare ? (e.answer || "").length : e.len;
+    input.placeholder = `${clen}칸 · 답을 쓰고 확인!`;
     $("#xwMsg").textContent = e.note || "";
     $("#xwMsg").className = "xw-msg";
     // 열쇠 목록 하이라이트
@@ -663,7 +664,6 @@
       const nextE = xw.data.entries.find(x => !xw.st.solved.includes(entryKey(x)));
       if (!nextE) { xwComplete(); return; }
       selectEntry(nextE);
-      $("#xwInput").value = "";
     } else {
       xw.combo = 0;
       updateXWBar();

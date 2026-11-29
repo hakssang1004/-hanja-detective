@@ -256,7 +256,7 @@ body::after{
   overflow:hidden;user-select:none;
 }
 .xc.block{background:#EDE7E1;border-color:#E3DBD3;cursor:default;box-shadow:inset 0 0 0 1px #F6F1EC}
-.xc .n{position:absolute;top:1px;left:3px;font-size:clamp(7px,1.9vw,10px);font-weight:800;color:#B08FC4;line-height:1}
+.xc .n{position:absolute;top:1px;left:3px;font-size:clamp(8px,2.1vw,12px);font-weight:900;color:#9A76BE;line-height:1}
 .xc.hl{background:#F3EEFF;border-color:#D9CBF5}
 .xc.cur{background:#FFF3C9;border-color:#E7C24E;box-shadow:0 0 0 2px #FFE79B}
 .xc.done{background:#EAFBF3;border-color:#9FE0C6;color:#1F6F54}
