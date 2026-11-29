@@ -43,9 +43,10 @@ body{
 
 
 #app{position:relative;max-width:960px;margin:0 auto;padding:18px 16px 40px}
-.screen{animation:fadeIn .32s ease both}
+.screen{animation:screenIn .3s ease both}
 .hidden{display:none !important}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:.55}to{opacity:1}}
+@keyframes screenIn{from{transform:translateY(8px)}to{transform:none}}
 
 /* ---------- HOME ---------- */
 .hero{text-align:center;padding:20px 8px 8px}
@@ -152,7 +153,7 @@ body{
   background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
   padding:20px 18px;box-shadow:var(--shadow);animation:cardIn .3s ease both;position:relative;overflow:hidden;
 }
-@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{transform:translateY(12px) scale(.99)}to{transform:none}}
 .qcard::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
   background:linear-gradient(90deg,#FFD8E6,#E4DDFF,#CDF3E3,#FFF0C4)}
 .qno{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -291,7 +292,7 @@ body{
 
 /* ---------- OVERLAY / CLEAR ---------- */
 .overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
-  background:rgba(76,67,88,.42);animation:fadeIn .2s ease both}
+  background:rgba(76,67,88,.42);animation:screenIn .2s ease both}
 .clear-card{
   width:100%;max-width:400px;background:#fff;border-radius:28px;padding:28px 22px 22px;text-align:center;
   box-shadow:0 24px 60px rgba(76,67,88,.3);animation:cardIn .35s cubic-bezier(.2,1.4,.4,1) both;
@@ -352,6 +353,8 @@ body{
 .stat{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:var(--shadow-sm)}
 .stat b{display:block;font-size:20px;font-weight:900;color:#7C6CD8}
 .stat span{font-size:11px;font-weight:700;color:var(--ink-soft)}
+
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 /* 인쇄: 완주 인증서만 깔끔하게 (게임 화면 인쇄/PDF 저장에는 영향 없음) */
 @media print{
