@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>빠작 한자어휘 · 줄탁동시 탐험대</title>
+<meta name="description" content="2026학년도 학기말 어휘력 키우기 도움 자료 — [빠작] 한자 어휘 교재 활용 학습자료를 웹 게임으로">
+<meta name="theme-color" content="#FFF6F0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-deco" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+</div>
+
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen">
+    <header class="hero">
+      <div class="hero-badge">2026학년도 학기말 어휘력 키우기</div>
+      <h1 class="hero-title"><span class="ttl-small">[빠작] 한자 어휘</span><br>줄탁동시 탐험대</h1>
+      <p class="hero-sub">한자 어휘 학습지를 게임으로!<br>5개의 스테이지를 깨고 <b>通</b> 도장을 모아요.</p>
+      <div class="hero-stamps" id="homeStamps"></div>
+      <div class="hero-score">
+        <span class="score-label">지금까지 모은 점수</span>
+        <strong id="homeScore">0</strong><span class="score-unit">점</span>
+      </div>
+    </header>
+
+    <div class="stage-grid" id="stageGrid"></div>
+
+    <div class="home-tools">
+      <button class="mini-btn" id="btnCert">🎓 완주 인증서</button>
+      <button class="mini-btn ghost" id="btnReset">처음부터 다시 하기</button>
+    </div>
+    <p class="foot-note">대전외삼중학교 · 한문 수업 자료 · made with 하루</p>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="screen hidden">
+    <div class="topbar">
+      <button class="icon-btn" id="quizBack" aria-label="뒤로">←</button>
+      <div class="topbar-mid">
+        <div class="topbar-title" id="quizTitle">스테이지</div>
+        <div class="progress"><div class="progress-bar" id="quizProgress"></div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="combo" id="quizCombo">🔥 0</div>
+        <div class="score-chip" id="quizScore">0점</div>
+      </div>
+    </div>
+    <div class="quiz-stage" id="quizStage"></div>
+  </section>
+
+  <!-- ================= CROSSWORD ================= -->
+  <section id="screen-xw" class="screen hidden">
+    <div class="topbar">
+      <button class="icon-btn" id="xwBack" aria-label="뒤로">←</button>
+      <div class="topbar-mid">
+        <div class="topbar-title" id="xwTitle">가로세로 낱말 퍼즐</div>
+        <div class="progress"><div class="progress-bar" id="xwProgress"></div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="combo" id="xwCombo">🔥 0</div>
+        <div class="score-chip" id="xwScore">0점</div>
+      </div>
+    </div>
+    <div class="xw-wrap">
+      <div class="xw-board-col">
+        <div class="grid-wrap">
+          <div id="xwGrid" class="xw-grid"></div>
+        </div>
+        <div class="xw-active" id="xwActive">
+          <div class="xw-active-head">
+            <span class="xw-num" id="xwActiveNum">④</span>
+            <span class="xw-dir" id="xwActiveDir">세로</span>
+            <span class="xw-clue" id="xwActiveClue"></span>
+          </div>
+          <div class="xw-input-row">
+            <input id="xwInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="답을 쓰고 확인을 눌러요">
+            <button class="btn btn-primary" id="xwCheck">확인</button>
+            <button class="btn btn-hint" id="xwHint">힌트</button>
+          </div>
+          <div class="xw-msg" id="xwMsg"></div>
+        </div>
+      </div>
+      <div class="xw-clues" id="xwClues"></div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section id="screen-final" class="screen hidden">
+    <div class="final-wrap" id="finalWrap"></div>
+  </section>
+
+  <!-- ================= STAGE CLEAR ================= -->
+  <div id="clearOverlay" class="overlay hidden">
+    <div class="clear-card">
+      <div class="stamp-big" id="clearStamp">通</div>
+      <h2 id="clearTitle">스테이지 클리어!</h2>
+      <p id="clearSub"></p>
+      <div class="clear-actions" id="clearActions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<canvas id="confetti" class="confetti hidden"></canvas>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
