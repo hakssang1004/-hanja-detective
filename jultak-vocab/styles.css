@@ -27,17 +27,19 @@ html,body{margin:0;padding:0}
 body{
   font-family:"Noto Sans KR","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,-apple-system,sans-serif;
   color:var(--ink);
-  background:var(--cream);
+  background:
+    radial-gradient(circle at 10% 4%, #FFE7F1 0%, transparent 34%),
+    radial-gradient(circle at 92% 2%, #E4F2FF 0%, transparent 32%),
+    radial-gradient(circle at 90% 94%, #EFE8FF 0%, transparent 36%),
+    radial-gradient(circle at 6% 92%, #E8FBF2 0%, transparent 34%),
+    var(--cream);
+  background-attachment:fixed;
   min-height:100vh;
   word-break:keep-all;
   overflow-wrap:anywhere;
   -webkit-text-size-adjust:100%;
 }
-.bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.62}
-.b1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:#FFE3EE}
-.b2{width:40vmax;height:40vmax;right:-12vmax;top:-8vmax;background:#E4F4FF}
-.b3{width:44vmax;height:44vmax;right:-8vmax;bottom:-18vmax;background:#EFE8FF}
+.bg-deco{display:none}
 body::after{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:radial-gradient(#EADFD5 1px,transparent 1px);
