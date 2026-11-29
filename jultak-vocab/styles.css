@@ -106,9 +106,9 @@ body::after{
 .stage-card[data-theme="sky"] .stage-emoji{background:var(--sky)}
 .stage-card[data-theme="peach"] .stage-emoji{background:var(--peach)}
 .stage-body{flex:1;min-width:0}
-.stage-kicker{font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:.04em}
-.stage-name{font-size:16.5px;font-weight:900;margin:2px 0 4px;letter-spacing:-.02em}
-.stage-desc{font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+.stage-kicker{display:block;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:.04em}
+.stage-name{display:block;font-size:16.5px;font-weight:900;margin:2px 0 4px;letter-spacing:-.02em;line-height:1.35}
+.stage-desc{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.55}
 .stage-mini-stamp{
   position:absolute;right:13px;top:13px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
   font-weight:900;font-size:13px;color:#D9CDDF;border:1.5px dashed #E8DCE8;background:#fff;
