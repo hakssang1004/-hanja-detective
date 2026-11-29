@@ -230,7 +230,7 @@
         <span class="dict-sec-n">${words.length}개 어휘 ${open ? "" : "· 🔒"}</span>
       </div>`;
       if (!open) {
-        return head + `<p class="dict-lockmsg">🔒 STAGE ${st}를 완주하면 이 스테이지 어휘 ${words.length}개가 열려요. (스포일러 방지)</p>`;
+        return head + `<p class="dict-lockmsg">🔒 STAGE ${st}을 완주하면 이 스테이지 어휘 ${words.length}개가 열려요. (스포일러 방지)</p>`;
       }
       const items = words.map(e => `
         <div class="dict-item">
