@@ -15,6 +15,6 @@ made with 하루 (Pickle)
 
 - URL: https://hakssang1004.github.io/-hanja-detective/jultak-vocab/
 - 교사용 정답표: https://hakssang1004.github.io/-hanja-detective/jultak-vocab/answer.html
-- 구성: STAGE 1~3 (1·2·3쪽 어휘 53문항 + 자투리 연산·뱀 한자), STAGE 4~5 (4쪽 가로세로 낱말 퍼즐 2종)
+- 구성: STAGE 1~3 (1·2·3쪽 어휘 54문항 + 자투리 연산·뱀 한자), STAGE 4~5 (4쪽 가로세로 낱말 퍼즐 2종)
 - 특징: 스테이지마다 `通` 도장(localStorage), 콤보 점수, 초성·힌트, 완주 인증서(이름·학번 입력 후 인쇄)
 - 실행: `jultak-vocab/index.html` (data.js · app.js · styles.css · img/)
