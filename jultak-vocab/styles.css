@@ -453,6 +453,25 @@ body{
   body.printing-cert .cert{border:2.5px solid #D9C7B4;box-shadow:none;page-break-inside:avoid}
 }
 
-/* 정답판(정답·해설·한자 카드) + 3초 자동 넘김 */
-.auto-note{font-size:11.5px;font-weight:800;color:var(--ink-soft);align-self:center;line-height:1.35}
+/* 정답 확인 칸(정답·해설·한자 카드) + 안내 & 다음 버튼 — 자동 넘김 없음 */
+.feedback.reveal-panel{padding:0;overflow:hidden}
+.reveal-head{
+  display:flex;align-items:center;gap:6px;
+  padding:13px 15px 4px;font-size:13.5px;font-weight:900;letter-spacing:-.2px;
+}
+.reveal-body{padding:0 15px;font-size:14px;font-weight:700;line-height:1.65}
+.reveal-panel .hj-cards{margin:10px 13px 0}
+.reveal-next{
+  margin-top:12px;padding:12px 14px 14px;
+  background:rgba(255,255,255,.72);border-top:1.5px dashed rgba(0,0,0,.12);
+  display:flex;flex-direction:column;gap:9px;
+}
+.reveal-guide{margin:0;font-size:12.5px;font-weight:800;line-height:1.5;color:var(--ink-soft)}
+.reveal-guide::before{content:"👇 "}
+.btn-next{width:100%;font-size:16px;padding:15px 18px;animation:nextPulse 1.8s ease-in-out infinite}
+@keyframes nextPulse{
+  0%,100%{box-shadow:0 6px 16px rgba(228,87,127,.3);transform:none}
+  50%{box-shadow:0 9px 24px rgba(228,87,127,.5);transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce){.btn-next{animation:none}}
 .ans-flag{display:inline-block;margin-top:5px;font-weight:900;letter-spacing:-.2px}

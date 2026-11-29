@@ -275,10 +275,9 @@
 
   function startStage(id) {
     const stage = STAGES.find(s => s.id === id);
-    clearAutoNext();
     run = { stage, qi: 0, combo: 0, done: 0, busy: false, wrongCount: 0, matchWrong: 0 };
     $("#quizTitle").textContent = `STAGE ${stage.id} · ${stage.side} ${stage.name}`;
-    $("#quizBack").onclick = () => { clearAutoNext(); renderHome(); show("home"); };
+    $("#quizBack").onclick = () => { renderHome(); show("home"); };
     show("quiz");
     renderQuestion();
   }
@@ -301,8 +300,6 @@
     run.hintUsed = false;
     run.wrongCount = 0;
     run.matchWrong = 0;
-    run.autoPaused = false;
-    clearAutoNext();
     updateQuizBar();
 
     const wrap = $("#quizStage");
@@ -392,7 +389,7 @@
     }
 
     if (q.type === "maze") {
-      actions.innerHTML = `<button class="btn btn-mint" id="qSkip">다음 →</button>`;
+      actions.innerHTML = `<button class="btn btn-mint" id="qSkip">${nextButtonLabel()}</button>`;
       $("#qSkip", card).onclick = () => nextQuestion();
     }
 
@@ -458,64 +455,22 @@
     return q.ans || "";
   }
 
-  /* ---------------- 정답판 — 정답·해설·한자 카드 + 3초 자동 넘김 ---------------- */
-  let autoI = null;
-
-  function clearAutoNext() {
-    if (autoI) { clearInterval(autoI); autoI = null; }
+  /* ---------------- 정답 확인 칸 — 정답·해설·한자 카드 + 안내 & 다음 버튼 ----------------
+     맞히든 두 번 틀리든 무조건 이 칸이 열리고, 아이가 ‘다음 문제 →’ 버튼을
+     누를 때까지 그대로 머무릅니다. (자동 넘김 없음) */
+  function nextButtonLabel() {
+    if (!run) return "다음 문제 →";
+    const last = run.qi + 1 >= run.stage.questions.length;
+    return last ? "스테이지 결과 보기 →" : "다음 문제 →";
   }
 
-  function autoNoteText() {
-    if (!run) return "";
-    if (run.autoPaused) return "⏸ 멈춤 · 다 읽었으면 ‘다음 →’을 눌러요";
-    return `⏱ ${(Math.max(0, run.autoMs) / 1000).toFixed(1)}초 뒤 자동으로 넘어가요`;
-  }
-
-  function refreshAutoNote() {
-    const n = $("#qAutoNote", $("#quizStage"));
-    if (n) n.textContent = autoNoteText();
-  }
-
-  function startAutoNext() {
-    clearAutoNext();
-    const qi = run.qi;
-    run.autoPaused = false;
-    run.autoMs = 3000;
-    refreshAutoNote();
-    autoI = setInterval(() => {
-      if (!run || run.qi !== qi) { clearAutoNext(); return; }
-      if (run.autoPaused) return;
-      run.autoMs -= 100;
-      if (run.autoMs <= 0) { clearAutoNext(); nextQuestion(); return; }
-      refreshAutoNote();
-    }, 100);
-  }
-
-  function mountNextControls() {
-    const actions = $("#qActions", $("#quizStage"));
-    if (!actions) return;
-    actions.innerHTML = `<button class="btn btn-ghost" id="qPause">⏸ 멈춤</button>
-      <button class="btn btn-mint" id="qNext">다음 →</button>
-      <span class="auto-note" id="qAutoNote"></span>`;
-    const pause = $("#qPause", actions);
-    const next = $("#qNext", actions);
-    if (next) next.onclick = () => { clearAutoNext(); nextQuestion(); };
-    if (pause) pause.onclick = () => {
-      run.autoPaused = !run.autoPaused;
-      pause.textContent = run.autoPaused ? "▶ 계속" : "⏸ 멈춤";
-      refreshAutoNote();
-    };
-    startAutoNext();
-  }
-
-  /* 정답·오답 직후 정답판을 띄우고 약 3초(3.0초) 뒤 다음 문제로 넘어갑니다.
+  /* 정답·오답 직후 정답 확인 칸을 띄웁니다. 스스로 넘기지 않습니다.
      opt.wrong=true → 2번 틀린 자동 오답 처리(점수 0점 · 오답 기록)
      opt.gain       → 맞혔을 때 얻은 점수 */
   function showAnswerPanel(q, opt) {
     opt = opt || {};
     if (!run) return;
     run.busy = true;
-    clearAutoNext();
     lockQuestion();
 
     if (q.type === "choice" || q.type === "imgchoice" || q.type === "ox") {
@@ -546,14 +501,26 @@
       msg += `<br><span class="ans-flag">✅ 정답 · +${opt.gain || 0}점` +
         (opt.bonus ? ` (콤보 +${opt.bonus})` : "") + `</span>`;
     }
-    feedback(opt.wrong ? "reveal" : "ok", msg);
-
-    const cards = hanjaCardsFor(qAnswerWords(q));
-    if (cards) {
-      const fb = $("#qFeedback", $("#quizStage"));
-      if (fb) fb.insertAdjacentHTML("beforeend", cards);
+    const fb = $("#qFeedback", $("#quizStage"));
+    if (fb) {
+      fb.className = "feedback show reveal-panel " + (opt.wrong ? "reveal" : "ok");
+      fb.innerHTML = `<div class="reveal-head">🔎 정답 확인</div>
+        <div class="reveal-body">${msg}</div>
+        ${hanjaCardsFor(qAnswerWords(q))}
+        <div class="reveal-next" id="qRevealNext">
+          <p class="reveal-guide">정답과 뜻을 확인한 뒤 아래 버튼을 눌러 다음으로 넘어가세요.</p>
+          <button class="btn btn-primary btn-next" id="qNext">${nextButtonLabel()}</button>
+        </div>`;
+      const next = $("#qNext", fb);
+      if (next) next.onclick = () => nextQuestion();
+      const jump = $("#qRevealNext", fb);
+      if (jump) setTimeout(() => {
+        try { jump.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        catch (e) { try { jump.scrollIntoView(false); } catch (e2) {} }
+      }, 120);
     }
-    mountNextControls();
+    const actions = $("#qActions", $("#quizStage"));
+    if (actions) actions.innerHTML = "";
   }
 
   function lockQuestion() {
@@ -562,7 +529,7 @@
     $$(".opt", card).forEach(b => { b.disabled = true; });
     $$(".match-item", card).forEach(b => { b.disabled = true; });
     const inp = $("#qInput", card);
-    if (inp) inp.disabled = true;
+    if (inp) { inp.disabled = true; try { inp.blur(); } catch (e) {} }
   }
 
   /* 오답 기록 — 스테이지·문항 번호를 저장해 둡니다 */
@@ -617,7 +584,6 @@
   }
 
   function nextQuestion() {
-    clearAutoNext();
     if (!run) return;
     run.qi += 1;
     renderQuestion();
@@ -689,7 +655,6 @@
     const first = !store.cleared[st.id];
     store.cleared[st.id] = true;
     save();
-    clearAutoNext();
     fireConfetti(1400);
     $("#clearStamp").textContent = "通";
     $("#clearTitle").textContent = `STAGE ${st.id} 클리어!`;
@@ -1069,7 +1034,7 @@
         <div class="stat"><b>${Object.keys(store.cleared).filter(k => store.cleared[k]).length}/5</b><span>通 도장</span></div>
         <div class="stat"><b>${store.played || 0}</b><span>맞힌 문제</span></div>
       </div>
-      <p class="foot-note">오답 기록 ${(store.wrong || []).length}개 · 두 번 틀린 문제는 자동으로 오답 처리되고 정답을 확인해요.</p>
+      <p class="foot-note">오답 기록 ${(store.wrong || []).length}개 · 두 번 틀린 문제는 자동으로 오답 처리되고 정답·해설을 확인해요. 정답을 본 뒤 ‘다음 문제 →’ 버튼을 눌러 넘어가요.</p>
       <div class="home-tools" style="margin-top:16px">
         <button class="mini-btn" id="printCert">🖨️ 인쇄 / PDF 저장</button>
         <button class="mini-btn ghost" id="backHome">← 처음으로</button>
