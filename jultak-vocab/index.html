@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129k">
+<link rel="stylesheet" href="styles.css?v=20261129n">
 </head>
 <body>
 <div class="bg-deco" aria-hidden="true">
@@ -35,6 +35,7 @@
     <div class="stage-grid" id="stageGrid"></div>
 
     <div class="home-tools">
+      <button class="mini-btn" id="btnDict">📚 한자 어휘 사전</button>
       <button class="mini-btn" id="btnCert">🎓 완주 인증서</button>
       <button class="mini-btn ghost" id="btnReset">처음부터 다시 하기</button>
     </div>
@@ -87,6 +88,7 @@
             <button class="btn btn-hint" id="xwHint">힌트</button>
           </div>
           <div class="xw-msg" id="xwMsg"></div>
+          <div class="xw-hanja" id="xwHanja"></div>
         </div>
       </div>
       <div class="xw-clues" id="xwClues"></div>
@@ -111,9 +113,23 @@
   <div id="toast" class="toast"></div>
 </div>
 
+<!-- ================= 한자 어휘 사전 ================= -->
+<div id="dictOverlay" class="overlay hidden">
+  <div class="dict-modal">
+    <div class="dict-head">
+      <b>📚 한자 어휘 사전</b>
+      <button class="icon-btn" id="dictClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="dict-sub">이번 학습지에 나온 한자어를 한자 · 음 · 뜻 · 사전 의미로 모았어요.</p>
+    <label class="dict-toggle"><input type="checkbox" id="dictAll"> 완주하지 않은 스테이지까지 모두 보기</label>
+    <div class="dict-body" id="dictBody"></div>
+  </div>
+</div>
+
 <canvas id="confetti" class="confetti hidden"></canvas>
 
-<script src="data.js?v=20261129k"></script>
-<script src="app.js?v=20261129k"></script>
+<script src="hanja-dict.js?v=20261129n"></script>
+<script src="data.js?v=20261129n"></script>
+<script src="app.js?v=20261129n"></script>
 </body>
 </html>

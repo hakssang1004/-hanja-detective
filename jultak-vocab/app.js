@@ -51,6 +51,65 @@
       .toLowerCase();
   }
   function won(n) { return (n || 0).toLocaleString("ko-KR"); }
+
+  /* ---------------- 한자 음·뜻 사전 ---------------- */
+  const DICT_BY_NORM = (() => {
+    const m = {};
+    Object.keys(HANJA_DICT || {}).forEach(k => { m[norm(k)] = k; });
+    return m;
+  })();
+
+  function dictEntry(word) {
+    if (!word) return null;
+    let key = String(word).trim();
+    let hit = DICT_BY_NORM[norm(key)];
+    if (!hit) {
+      // ‘④ 巳’, ‘① 二十一 (21)’ 같은 보기 표기에서 한자/숫자만 남겨 찾기
+      const stripped = key.replace(/^[①-⑤⑥⑦⑧⑨⑩]\s*/, "").replace(/\s*\([^)]*\)\s*$/, "");
+      hit = DICT_BY_NORM[norm(stripped)];
+    }
+    if (!hit) return null;
+    return Object.assign({ key: hit, word: hit }, HANJA_DICT[hit]);
+  }
+
+  function hanjaCardHTML(entry) {
+    if (!entry) return "";
+    const chars = (entry.chars || []).map(([c, hun, eum]) =>
+      `<span class="hj-char"><b>${esc(c)}</b><span class="hj-hun">${esc(hun)}</span><span class="hj-eum">${esc(eum)}</span></span>`
+    ).join("");
+    const badge = entry.kind ? `<span class="hj-badge">${esc(entry.kind)}</span>` : "";
+    return `<div class="hj-card">
+      <div class="hj-head">
+        <span class="hj-word">${esc(entry.word)}</span>
+        ${entry.hanja ? `<span class="hj-hanja">${esc(entry.hanja)}</span>` : ""}
+        ${badge}
+      </div>
+      <div class="hj-cap">📖 한자 음·뜻</div>
+      ${chars ? `<div class="hj-chars">${chars}</div>` : ""}
+      <div class="hj-def"><b>사전 뜻</b> ${esc(entry.def || "")}</div>
+      ${entry.note ? `<div class="hj-note">${esc(entry.note)}</div>` : ""}
+    </div>`;
+  }
+
+  function hanjaCardsFor(words) {
+    const seen = new Set();
+    const cards = [];
+    (words || []).forEach(w => {
+      const e = dictEntry(w);
+      if (!e || seen.has(e.key)) return;
+      seen.add(e.key);
+      cards.push(hanjaCardHTML(e));
+    });
+    return cards.length ? `<div class="hj-cards">${cards.join("")}</div>` : "";
+  }
+
+  function qAnswerWords(q) {
+    if (!q) return [];
+    if (q.type === "match") return (q.pairs || []).map(p => p[1]);
+    if (Array.isArray(q.ans)) return q.ans.slice();
+    if (typeof q.ans === "string") return [q.ans];
+    return [];
+  }
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg;
@@ -131,6 +190,72 @@
   }
 
   $("#btnCert").addEventListener("click", () => { renderFinal(); show("final"); });
+
+  /* ---------------- 📚 한자 어휘 사전 (모달) ---------------- */
+  let dictAllOpen = false;
+
+  function dictWordsByStage() {
+    const out = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    const seen = new Set();
+    const push = (word, fallbackStage) => {
+      const e = dictEntry(word);
+      if (!e || seen.has(e.key)) return;
+      seen.add(e.key);
+      const st = e.stage || fallbackStage;
+      (out[st] = out[st] || []).push(e);
+    };
+    STAGES.forEach(st => (st.questions || []).forEach(q => {
+      qAnswerWords(q).forEach(w => push(w, st.id));
+    }));
+    ["left", "right"].forEach(side => (XWORDS[side].entries || []).forEach(en => {
+      push(en.answer, XWORDS[side].stage);
+    }));
+    // 보기·해설에만 나오는 어휘도 해당 스테이지에 함께 넣기
+    Object.keys(HANJA_DICT).forEach(k => push(k, HANJA_DICT[k].stage || 1));
+    return out;
+  }
+
+  function renderDict() {
+    const body = $("#dictBody");
+    if (!body) return;
+    const groups = dictWordsByStage();
+    body.innerHTML = [1, 2, 3, 4, 5].map(st => {
+      const words = groups[st] || [];
+      if (!words.length) return "";
+      const open = !!store.cleared[st] || dictAllOpen;
+      const head = `<div class="dict-sec ${open ? "" : "locked"}">
+        <span class="dict-sec-t">${esc(HANJA_STAGE_TITLES[st] || ("STAGE " + st))}</span>
+        <span class="dict-sec-n">${words.length}개 어휘 ${open ? "" : "· 🔒"}</span>
+      </div>`;
+      if (!open) {
+        return head + `<p class="dict-lockmsg">🔒 STAGE ${st}를 완주하면 이 스테이지 어휘 ${words.length}개가 열려요. (스포일러 방지)</p>`;
+      }
+      const items = words.map(e => `
+        <div class="dict-item">
+          <div class="di-top">
+            <span class="di-word">${esc(e.word)}</span>
+            ${e.hanja ? `<span class="di-hanja">${esc(e.hanja)}</span>` : ""}
+            ${e.kind ? `<span class="hj-badge">${esc(e.kind)}</span>` : ""}
+          </div>
+          ${e.chars && e.chars.length ? `<div class="di-chars">` + e.chars.map(([c, hun, eum]) =>
+            `<span class="di-char"><b>${esc(c)}</b><i>${esc(hun)}</i><em>${esc(eum)}</em></span>`).join("") + `</div>` : ""}
+          <div class="di-def">${esc(e.def || "")}</div>
+          ${e.note ? `<div class="di-note">${esc(e.note)}</div>` : ""}
+        </div>`).join("");
+      return head + `<div class="dict-grid">${items}</div>`;
+    }).join("");
+  }
+
+  function openDict() {
+    dictAllOpen = !!(($("#dictAll") || {}).checked);
+    renderDict();
+    $("#dictOverlay").classList.remove("hidden");
+  }
+  function closeDict() { $("#dictOverlay").classList.add("hidden"); }
+  $("#btnDict").addEventListener("click", openDict);
+  $("#dictClose").addEventListener("click", closeDict);
+  $("#dictAll").addEventListener("change", e => { dictAllOpen = e.target.checked; renderDict(); });
+  $("#dictOverlay").addEventListener("click", e => { if (e.target.id === "dictOverlay") closeDict(); });
   $("#btnReset").addEventListener("click", () => {
     if (!confirm("모든 점수와 通 도장, 퍼즐 기록이 지워집니다.\n정말 처음부터 다시 할까요?")) return;
     store = defaultStore();
@@ -344,8 +469,14 @@
       actions.innerHTML = `<button class="btn btn-mint" id="qNext">다음 →</button>`;
       $("#qNext", actions).onclick = () => nextQuestion();
     }
+    const cards = hanjaCardsFor(qAnswerWords(q));
+    if (cards) {
+      const fb = $("#qFeedback", $("#quizStage"));
+      if (fb) fb.insertAdjacentHTML("beforeend", cards);
+    }
     clearTimeout(correct._t);
-    correct._t = setTimeout(() => { if ($("#qNext")) nextQuestion(); }, 1350);
+    // 한자 풀이 카드가 있으면 직접 읽고 넘어가도록 자동 넘김을 멈춥니다.
+    if (!cards) correct._t = setTimeout(() => { if ($("#qNext")) nextQuestion(); }, 1350);
   }
 
   function nextQuestion() {
@@ -384,12 +515,17 @@
             const gain = 6;
             addScore(gain);
             feedback("ok", `세 짝을 모두 찾았어요! <b>+${gain}점</b> 🎉`);
+            const cards = hanjaCardsFor(pairs.map(p => p[1]));
+            if (cards) {
+              const fb = $("#qFeedback", $("#quizStage"));
+              if (fb) fb.insertAdjacentHTML("beforeend", cards);
+            }
             const actions = $("#qActions", $("#quizStage"));
             actions.innerHTML = `<button class="btn btn-mint" id="qNext">다음 →</button>`;
             $("#qNext", actions).onclick = () => nextQuestion();
             run.busy = true;
             clearTimeout(correct._t);
-            correct._t = setTimeout(() => { if ($("#qNext")) nextQuestion(); }, 1300);
+            if (!cards) correct._t = setTimeout(() => { if ($("#qNext")) nextQuestion(); }, 1300);
           } else {
             feedback("ok", `짝을 찾았어요! (${matched}/${pairs.length})`);
           }
@@ -458,6 +594,20 @@
   }
   function cellKey(r, c) { return r + "," + c; }
 
+  /* 풀린 열쇠의 한자 음·뜻 카드 (방금 푼 낱말은 계속 보여 줍니다) */
+  function renderXWHanja(e, force) {
+    const box = $("#xwHanja");
+    if (!box) return;
+    if (e && (force || xw.st.solved.includes(entryKey(e)))) {
+      const card = hanjaCardsFor([e.answer]);
+      box.innerHTML = card
+        ? `<details class="hj-details"><summary>📖 ‘${esc(e.answer)}’ 한자 음·뜻 보기</summary>${card}</details>`
+        : "";
+    } else if (force === false) {
+      box.innerHTML = "";
+    }
+  }
+
   function startXW(id) {
     const data = XWORDS[id];
     xw = {
@@ -469,6 +619,8 @@
     data.entries.forEach(e => { if (!e.cells) e.cells = entryCells(e); });
     $("#xwTitle").textContent = `STAGE ${data.stage} · ${data.side} ${data.title}`;
     $("#xwBack").onclick = () => { renderHome(); show("home"); };
+    const hjBox = $("#xwHanja");
+    if (hjBox) hjBox.innerHTML = "";
     buildGrid();
     buildClues();
     // 첫 미해결 열쇠 선택
@@ -615,6 +767,7 @@
     input.placeholder = `${clen}칸 · 답을 쓰고 확인!`;
     $("#xwMsg").textContent = e.note || "";
     $("#xwMsg").className = "xw-msg";
+    if (xw.st.solved.includes(entryKey(e))) renderXWHanja(e);
     // 열쇠 목록 하이라이트
     $$("#xwClues .clue-item").forEach(i => i.classList.toggle("active", i.dataset.key === entryKey(e)));
     paintGrid();
@@ -659,6 +812,7 @@
       store.played = (store.played || 0) + 1;
       save();
       msgXW(`정답! ${e.answer}  +${12 + bonus}점 🎉`, "ok");
+      renderXWHanja(e, true);
       updateXWBar();
       buildClues();
       paintGrid();
