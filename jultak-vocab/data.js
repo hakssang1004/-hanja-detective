@@ -96,6 +96,7 @@ const STAGE1 = {
     {
       no: "15~17", type: "match", count: 3,
       sec: "[15~17] 뜻에 해당되는 어휘를 찾아 연결하세요.",
+      hint: "정답은 ‘경○’, ‘고○’, ‘결○’ — 첫 글자를 힌트로!",
       pairs: [
         ["노인을 공경함", "경로"],
         ["본래부터 가지고 있던 특유한 것", "고유"],
@@ -216,6 +217,7 @@ const STAGE2 = {
     {
       no: "15~17", type: "match", count: 3,
       sec: "[15~17] 다음 뜻에 해당되는 어휘를 찾아 바르게 연결하세요.",
+      hint: "정답은 ‘금○’, ‘대○’, ‘담○’ — 첫 글자를 힌트로!",
       pairs: [
         ["어떤 행위를 못하도록 금함", "금단"],
         ["일이 진행되어 가는 형세", "대세"],
@@ -445,5 +447,5 @@ const XWORDS = {
 };
 
 /* 전체 문항 수 (인증서 통계용) */
-const TOTAL_ITEMS = STAGES.reduce((s, st) => s + st.questions.reduce((a, q) => a + (q.count || 1), 0), 0);
+const TOTAL_ITEMS = STAGES.reduce((s, st) => s + st.questions.reduce((a, q) => a + (q.count == null ? 1 : q.count), 0), 0);
 const TOTAL_ENTRIES = XWORDS.left.entries.length + XWORDS.right.entries.length;
