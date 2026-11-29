@@ -105,6 +105,7 @@
 
   function qAnswerWords(q) {
     if (!q) return [];
+    if (q.dictWords) return q.dictWords.slice();
     if (q.type === "match") return (q.pairs || []).map(p => p[1]);
     if (Array.isArray(q.ans)) return q.ans.slice();
     if (typeof q.ans === "string") return [q.ans];
@@ -359,9 +360,13 @@
     }
 
     if (q.type === "choice" || q.type === "imgchoice" || q.type === "ox") {
-      const opts = q.type === "ox" ? ["○", "×"] : q.opts;
+      let opts = q.type === "ox" ? ["○", "×"] : q.opts;
+      if (q.shuffle && q.type !== "ox") {
+        opts = opts.slice();
+        for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      }
       body.innerHTML = `<div class="opts" style="${q.type === "ox" ? "grid-template-columns:1fr 1fr" : ""}">` +
-        opts.map((o, i) => `<button class="opt" data-i="${i}">
+        opts.map((o, i) => `<button class="opt ${String(o).length > 14 ? "long" : ""}" data-i="${i}">
             <span class="k">${q.type === "ox" ? (i === 0 ? "O" : "X") : "ABCDE"[i]}</span>
             <span>${esc(o)}</span></button>`).join("") + `</div>`;
       $$(".opt", card).forEach(b => {

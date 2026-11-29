@@ -211,6 +211,8 @@ body{
 .opt.right .k{background:#CDF3E3;color:#207055}
 .opt.wrong{border-color:#F2B4A8;background:#FFF1EE;color:#B4462F;animation:shake .38s}
 .opt.dim{opacity:.5}
+.opt.long{font-size:14px;line-height:1.45;align-items:flex-start;font-weight:700}
+.opt.long .k{margin-top:2px}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .q-actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
 .btn{
