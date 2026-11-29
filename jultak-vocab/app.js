@@ -110,7 +110,7 @@
         </button>`;
       }
       const xw = s.xw;
-      return `<button class="stage-card ${done ? "done" : ""}" data-theme="${xw.theme}" data-go="xw" data-id="${xw.id}">
+      return `<button class="stage-card ${done ? "done" : ""}" data-theme="${xw.theme}" data-go="xw" data-id="${xw.stage}">
         <span class="stage-emoji">${xw.emoji}</span>
         <span class="stage-body">
           <span class="stage-kicker">STAGE ${xw.stage} · ${xw.side}</span>
