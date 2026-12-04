@@ -81,7 +81,7 @@
     const n = clearedCount();
     $("#stampCount").textContent = n + "/" + TOTAL;
     $("#boardCount").textContent = n + " / " + TOTAL;
-    $("#playProgTxt").textContent = n + "/" + TOTAL;
+    $("#playProgTxt").textContent = "도장 " + n + "/" + TOTAL;
     $("#playProgBar").style.width = (n / TOTAL) * 100 + "%";
     $("#soundBtn").textContent = store.sound ? "🔊" : "🔇";
     $("#soundBtn").title = store.sound ? "소리 끄기" : "소리 켜기";
