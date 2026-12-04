@@ -350,7 +350,7 @@ body{
 .learn-ko b{font-size:clamp(20px,5vw,26px);font-weight:900;color:#D9507E;letter-spacing:.06em}
 .learn-mean{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:14px auto 0;max-width:470px;text-align:left}
 .learn-mean .lbl{background:#5FA9E4;flex:0 0 auto;margin-top:2px}
-.learn-mean p{margin:0;font-size:14.5px;line-height:1.75;color:#4C4358;font-weight:700}
+.learn-mean p{margin:0;font-size:15.5px;line-height:1.75;color:#4C4358;font-weight:700}
 .learn-char{position:relative;list-style:none;display:flex;gap:6px;padding:0;margin:16px 0 0;justify-content:center;flex-wrap:wrap}
 .learn-char li{background:#FFFDFA;border:1.5px solid #F0E6DC;border-radius:13px;padding:7px 9px;min-width:64px}
 .learn-char li b{display:block;font-family:"Noto Serif KR","AppleMyungjo",serif;font-size:21px;line-height:1.2;color:#4A3F5C}

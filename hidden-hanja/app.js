@@ -124,7 +124,6 @@
           <span class="set-range">${s.from} ~ ${s.to}번</span>
           <span class="set-prog">${done} / ${n}</span>
         </div>
-        <h3>${s.items.length}개 성어 · 퀴즈 ${best == null ? "아직" : "완료"}</h3>
         <p class="set-words">${s.items.map((d) => `<span class="${store.cleared[d.id] ? "on" : ""}">${esc(d.word)}</span>`).join("")}</p>
         <div class="set-bar"><i style="width:${(done / n) * 100}%"></i></div>
         <div class="set-btns">
