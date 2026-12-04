@@ -414,10 +414,12 @@
     misses++;
     combo = 0;
     missTimes.push(now);
-    missTimes = missTimes.filter((t) => now - t < 2600);
+    missTimes = missTimes.filter((t) => now - t < 6000);
+    const fast = missTimes.filter((t) => now - t < 2600).length;
     sfx.wrong();
     missMark(xp, yp, "여기는 아니에요! 그림을 조금 더 살펴보세요");
-    if (missTimes.length >= 4) startPause();
+    // 빠르게 4번(2.6초 안) 또는 짧은 시간에 5번 둘러보지 않고 찍으면 잠깐 쉬어가기
+    if (fast >= 4 || missTimes.length >= 5) startPause();
   }
 
   function allFound() {
