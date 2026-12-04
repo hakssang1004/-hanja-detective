@@ -8,11 +8,21 @@
   const DATA = window.HH_DATA || [];
   const TOTAL = DATA.length;
   const KEY = "hanjaHiddenSeong_v1";
+
+  /* 4개 세트(5·5·5·4) — 잠금 없이 어느 세트든 바로 들어갈 수 있다 */
+  const SETS = [
+    { id: 1, from: 1, to: 5 },
+    { id: 2, from: 6, to: 10 },
+    { id: 3, from: 11, to: 15 },
+    { id: 4, from: 16, to: 19 }
+  ].map((s) => Object.assign(s, { items: DATA.filter((d) => d.id >= s.from && d.id <= s.to) }));
+  const setOfStage = (id) => SETS.find((s) => id >= s.from && id <= s.to) || SETS[0];
+  const setCleared = (s) => s.items.filter((d) => store.cleared[d.id]).length;
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------------- 저장 ---------------- */
-  const fresh = () => ({ found: {}, cleared: {}, name: "", ban: "", sound: true, last: 1 });
+  const fresh = () => ({ found: {}, cleared: {}, quizBest: {}, name: "", ban: "", sound: true, last: 1 });
   let store = fresh();
   try {
     const raw = localStorage.getItem(KEY);
@@ -20,6 +30,8 @@
   } catch (e) {}
   store.found = store.found || {};
   store.cleared = store.cleared || {};
+  store.quizBest = store.quizBest || {};
+  delete store.seen;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const clearedCount = () => TOTAL - DATA.filter((d) => !store.cleared[d.id]).length;
 
@@ -62,7 +74,7 @@
 
   /* ---------------- 화면 전환 ---------------- */
   function show(which) {
-    ["screenHome", "screenPlay", "screenCert"].forEach((id) => $("#" + id).classList.toggle("hidden", id !== which));
+    ["screenHome", "screenSet", "screenPlay", "screenQuiz", "screenCert"].forEach((id) => $("#" + id).classList.toggle("hidden", id !== which));
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   }
   function paintHeader() {
@@ -78,24 +90,60 @@
   const thumbOf = (d) => d.img.replace("images/stage", "images/thumbs/t").replace(".png", ".jpg");
 
   /* ---------------- 홈 ---------------- */
+  const stageCardHtml = (d) => {
+    const on = !!store.cleared[d.id];
+    return `<button class="stage-card ${on ? "done" : ""}" data-id="${d.id}">
+      <span class="thumb"><img loading="lazy" src="${thumbOf(d)}" alt=""></span>
+      <span class="label"><span class="no">${d.id}</span><span class="word">${on ? d.word : "？？？"}</span></span>
+      ${on ? '<span class="done-stamp">通</span>' : ""}
+    </button>`;
+  };
+  const bindStageCards = (root) => {
+    root.querySelectorAll(".stage-card").forEach((el) => {
+      el.onclick = () => openStage(Number(el.dataset.id));
+    });
+  };
+
   function renderHome() {
-    // 도장판
+    // 19칸 도장판 (전체 진행도)
     $("#stampGrid").innerHTML = DATA.map((d) => {
       const on = !!store.cleared[d.id];
       return `<div class="stamp-cell ${on ? "on" : ""}">${on ? "通" : "?"}<span class="num">${d.id}</span></div>`;
     }).join("");
 
-    // 문제 카드
-    $("#stageGrid").innerHTML = DATA.map((d) => {
-      const on = !!store.cleared[d.id];
-      return `<button class="stage-card ${on ? "done" : ""}" data-id="${d.id}">
-        <span class="thumb"><img loading="lazy" src="${thumbOf(d)}" alt=""></span>
-        <span class="label"><span class="no">${d.id}</span><span class="word">${on ? d.word : "？？？"}</span></span>
-        ${on ? '<span class="done-stamp">通</span>' : ""}
-      </button>`;
+    // 4개 세트 카드 (5·5·5·4)
+    $("#setGrid").innerHTML = SETS.map((s) => {
+      const n = s.items.length;
+      const done = setCleared(s);
+      const all = done >= n;
+      const best = store.quizBest[s.id];
+      const quizBadge = best == null ? `🏁 복습 퀴즈` : `✓ 퀴즈 ${best}/${n}`;
+      return `<article class="set-card ${all ? "done" : ""}" data-set="${s.id}">
+        <div class="set-top">
+          <span class="set-no">${s.id}세트</span>
+          <span class="set-range">${s.from} ~ ${s.to}번</span>
+          <span class="set-prog">${done} / ${n}</span>
+        </div>
+        <h3>${s.items.length}개 성어 · 퀴즈 ${best == null ? "아직" : "완료"}</h3>
+        <p class="set-words">${s.items.map((d) => `<span class="${store.cleared[d.id] ? "on" : ""}">${esc(d.word)}</span>`).join("")}</p>
+        <div class="set-bar"><i style="width:${(done / n) * 100}%"></i></div>
+        <div class="set-btns">
+          <button class="btn btn-primary small" data-go="${s.id}">${all ? "다시 보기" : "▶ " + (done ? "이어서" : "풀기")}</button>
+          <button class="btn btn-ghost small ${best != null ? "quiz-done" : ""}" data-quiz="${s.id}">${quizBadge}</button>
+        </div>
+      </article>`;
     }).join("");
-    $("#stageGrid").querySelectorAll(".stage-card").forEach((el) => {
-      el.onclick = () => openStage(Number(el.dataset.id));
+    $("#setGrid").querySelectorAll(".set-card").forEach((card) => {
+      card.onclick = (ev) => {
+        if (ev.target.closest("button")) return;
+        openSet(Number(card.dataset.set));
+      };
+    });
+    $("#setGrid").querySelectorAll("[data-go]").forEach((el) => {
+      el.onclick = (ev) => { ev.stopPropagation(); openSet(Number(el.dataset.go)); };
+    });
+    $("#setGrid").querySelectorAll("[data-quiz]").forEach((el) => {
+      el.onclick = (ev) => { ev.stopPropagation(); startQuiz(Number(el.dataset.quiz)); };
     });
 
     const n = clearedCount();
@@ -103,7 +151,7 @@
     const resume = $("#resumeBtn");
     if (n > 0 && next) {
       resume.classList.remove("hidden");
-      resume.textContent = `이어서 하기 (${next.id}번)`;
+      resume.textContent = `이어서 하기 (${setOfStage(next.id).id}세트 · ${next.id}번)`;
       resume.onclick = () => openStage(next.id);
     } else {
       resume.classList.add("hidden");
@@ -112,9 +160,30 @@
       $("#heroNote").textContent = "🎉 19문제를 모두 통과했어요! 인증서를 확인해 보세요.";
       $("#startBtn").textContent = "▶ 1번 문제부터 다시 보기";
     } else {
-      $("#heroNote").textContent = "19문제 · 그림은 학습지 원본 그대로 · 모은 도장 " + n + "개";
+      $("#heroNote").textContent = "4세트(5·5·5·4) · 그림은 학습지 원본 그대로 · 모은 도장 " + n + "개";
     }
     paintHeader();
+  }
+
+  /* ---------------- 세트 화면 ---------------- */
+  function openSet(id) {
+    const s = SETS.find((x) => x.id === id) || SETS[0];
+    const n = s.items.length;
+    const done = setCleared(s);
+    const best = store.quizBest[s.id];
+    $("#setTitle").textContent = `${s.id}세트 · ${s.from}~${s.to}번`;
+    $("#setSub").textContent = `성어 ${n}개 · ${done}/${n} 완료`;
+    $("#setStageGrid").innerHTML = s.items.map(stageCardHtml).join("");
+    bindStageCards($("#setStageGrid"));
+    $("#setNextBtn").textContent = done >= n ? "↺ 처음부터 다시 보기" : `▶ 이어서 풀기 (${(s.items.find((d) => !store.cleared[d.id]) || s.items[0]).id}번)`;
+    $("#setNextBtn").onclick = () => {
+      const nx = s.items.find((d) => !store.cleared[d.id]) || s.items[0];
+      openStage(nx.id);
+    };
+    $("#setQuizBtn").textContent = best == null ? `🏁 ${s.id}세트 복습 퀴즈` : `🏁 ${s.id}세트 복습 퀴즈 (최고 ${best}/${n})`;
+    $("#setQuizBtn").onclick = () => startQuiz(s.id);
+    paintHeader();
+    show("screenSet");
   }
 
   /* ---------------- 문제 열기 ---------------- */
@@ -145,7 +214,37 @@
     renderPieces();
     renderSlots();
     paintHeader();
+    showLearn(false);
     show("screenPlay");
+  }
+
+  /* 1단계 : 성어 먼저 알아보기 */
+  function showLearn(replay) {
+    const s = setOfStage(cur.id);
+    $("#learnBox").classList.remove("hidden");
+    $("#playGrid").classList.add("hidden");
+    $("#wordBadge").classList.add("hidden");
+    $("#learnNo").textContent = `${cur.id}번 문제 · ${s.id}세트`;
+    $("#learnHanja").textContent = cur.hanja;
+    $("#learnWord").textContent = cur.word;
+    $("#learnMean").textContent = cur.meaning;
+    $("#learnChars").innerHTML = Array.from(cur.hanja).map((c, i) =>
+      `<li><b>${esc(c)}</b><span>${esc(cur.hun[i] || "")}</span></li>`).join("");
+    const btn = $("#learnNext");
+    btn.textContent = replay ? "← 그림으로 돌아가기" : "👀 뜻 확인했어요! 이제 그림에서 파자 찾기 →";
+    btn.onclick = startFind;
+  }
+
+  /* 2단계 : 그림 속 파자 찾기 — 위쪽에 성어 요약 배지를 남긴다 */
+  function startFind() {
+    $("#learnBox").classList.add("hidden");
+    $("#playGrid").classList.remove("hidden");
+    $("#wordBadge").classList.remove("hidden");
+    $("#wbHanja").textContent = cur.hanja;
+    $("#wbWord").textContent = cur.word;
+    $("#wbMean").textContent = cur.meaning;
+    $("#wbOpen").onclick = () => showLearn(true);
+    sfx.tap();
   }
 
   function renderPieces() {
@@ -271,13 +370,16 @@
 
   function renderReveal(first) {
     const chars = Array.from(cur.hanja);
-    const isLast = cur.id === DATA[DATA.length - 1] || clearedCount() >= TOTAL;
+    const s = setOfStage(cur.id);
+    const isSetLast = !nextStageOfSet(cur.id);
+    const nextS = SETS.find((x) => x.id === s.id + 1);
+    const allDone = clearedCount() >= TOTAL;
     $("#revealBox").innerHTML = `
       <div class="reveal">
         <div class="word-head">
           <div class="hanja">${esc(cur.hanja)}</div>
-          <div class="ko">${esc(cur.word)}</div>
-          <div class="mean">${esc(cur.meaning)}</div>
+          <div class="ko"><span class="lbl">독음</span>${esc(cur.word)}</div>
+          <div class="mean"><span class="lbl">뜻</span><span>${esc(cur.meaning)}</span></div>
         </div>
         <div class="char-row">
           ${chars.map((c, i) => `<div class="char-cell">
@@ -288,17 +390,25 @@
         </div>
         <div class="note-box">💬 ${esc(cur.note)}</div>
         ${cur.sourceNote ? `<div class="note-box" style="background:#FFF9EC;border-color:#F0E0B8;color:#8A6E2E">✳️ ${esc(cur.sourceNote)}</div>` : ""}
+        ${isSetLast ? `<div class="set-fin">🏁 <b>${setCleared(s) >= s.items.length ? `${s.id}세트 성어 ${s.items.length}개를 모두 풀었어요!` : `${s.id}세트의 마지막 문제예요!`}</b><span>이제 ${s.id}세트 복습 퀴즈로 기억을 확인해 볼까요?</span></div>` : ""}
         <div class="panel-tools">
-          <button class="btn btn-mint" id="nextBtn">${nextStage() ? "다음 문제 →" : "🎓 인증서 보기"}</button>
-          <button class="btn btn-ghost" id="listBtn2">문제 목록</button>
+          ${isSetLast
+            ? `<button class="btn btn-primary" id="quizBtnReveal">🏁 ${s.id}세트 복습 퀴즈</button>`
+            : `<button class="btn btn-mint" id="nextBtn">다음 문제 →</button>`}
+          ${isSetLast && nextS ? `<button class="btn btn-ghost" id="nextSetBtn">${nextS.id}세트로 →</button>` : ""}
+          ${allDone ? `<button class="btn btn-ghost" id="certBtnReveal">🎓 최종 완주 인증서</button>` : ""}
+          <button class="btn btn-ghost" id="setBackBtn">${s.id}세트 목록</button>
         </div>
       </div>`;
     const nb = $("#nextBtn");
-    if (nb) nb.onclick = () => {
-      const nx = nextStage();
-      if (nx) openStage(nx.id); else { renderCert(); show("screenCert"); }
-    };
-    $("#listBtn2").onclick = () => { renderHome(); show("screenHome"); };
+    if (nb) nb.onclick = () => { const nx = nextStage(); if (nx) openStage(nx.id); };
+    const qb = $("#quizBtnReveal");
+    if (qb) qb.onclick = () => startQuiz(s.id);
+    const nsb = $("#nextSetBtn");
+    if (nsb) nsb.onclick = () => openStage(nextS.items[0].id);
+    const cb = $("#certBtnReveal");
+    if (cb) cb.onclick = () => { renderCert(); show("screenCert"); };
+    $("#setBackBtn").onclick = () => openSet(s.id);
     const rb = $("#revealBox");
     rb.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -306,6 +416,12 @@
   function nextStage() {
     const i = DATA.findIndex((d) => d.id === cur.id);
     return DATA[i + 1] || null;
+  }
+
+  function nextStageOfSet(id) {
+    const s = setOfStage(id);
+    const i = s.items.findIndex((d) => d.id === id);
+    return s.items[i + 1] || null;
   }
 
   function showHint() {
@@ -397,6 +513,137 @@
     else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); cv.classList.add("hidden"); parts = []; confRAF = 0; }
   }
 
+  /* ---------------- 성어 복습 퀴즈 (세트별 · 전체) ---------------- */
+  let quiz = null;
+
+  function shuffled(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function startQuiz(setId) {
+    const s = setId ? SETS.find((x) => x.id === setId) : null;
+    const pool = s ? s.items : DATA;
+    const items = shuffled(pool).map((d, idx) => {
+      const type = idx % 2 === 0 ? "mean2word" : "word2mean";
+      const others = shuffled(pool.filter((x) => x.id !== d.id)).slice(0, 3);
+      const opts = [d].concat(others).map((x) => (type === "mean2word"
+        ? { text: `${x.hanja} (${x.word})`, ok: x.id === d.id, d: x }
+        : { text: x.meaning, ok: x.id === d.id, d: x }));
+      return { d, type, opts: shuffled(opts), picked: null };
+    });
+    quiz = { items, i: 0, score: 0, setId: s ? s.id : "all", title: s ? `${s.id}세트 복습 퀴즈` : "전체 복습 퀴즈" };
+    $("#quizTitle").textContent = "🏁 " + quiz.title;
+    $("#quizSub").textContent = s
+      ? `${s.id}세트 성어 ${pool.length}개 — 뜻과 한자를 다시 확인해 보세요.`
+      : "사자성어 19개 전체 — 마지막으로 한 번에 확인해 보세요.";
+    $("#quizPlay").classList.remove("hidden");
+    $("#quizResult").classList.add("hidden");
+    renderQuiz();
+    show("screenQuiz");
+  }
+
+  function renderQuiz() {
+    const q = quiz.items[quiz.i];
+    const total = quiz.items.length;
+    const mean2word = q.type === "mean2word";
+    $("#qNo").textContent = `문제 ${quiz.i + 1} / ${total}`;
+    $("#qProgBar").style.width = (quiz.i / total) * 100 + "%";
+    $("#qScore").textContent = `맞힌 개수 ${quiz.score}`;
+    $("#quizCard").innerHTML = `
+      <p class="q-ask">${mean2word ? "이 뜻에 맞는 사자성어는?" : "이 사자성어의 뜻은?"}</p>
+      ${mean2word
+        ? `<div class="q-prompt mean"><span class="q-tag">뜻</span><p>${esc(q.d.meaning)}</p></div>`
+        : `<div class="q-prompt word"><b>${esc(q.d.hanja)}</b><span class="q-ko">${esc(q.d.word)}</span></div>`}
+      <div class="q-opts">${q.opts.map((o, i) => `<button class="q-opt" data-k="${i}">${mean2word
+        ? `<b>${esc(o.d.hanja)}</b><span>${esc(o.d.word)}</span>`
+        : `<span class="opt-mean">${esc(o.text)}</span>`}</button>`).join("")}</div>
+      <div class="q-fb" id="qFb"></div>`;
+    $("#quizCard").querySelectorAll(".q-opt").forEach((el) => {
+      el.onclick = () => answerQuiz(Number(el.dataset.k));
+    });
+    $("#qNext").classList.add("hidden");
+  }
+
+  function answerQuiz(k) {
+    const q = quiz.items[quiz.i];
+    if (q.picked != null) return;
+    q.picked = k;
+    const right = !!q.opts[k].ok;
+    if (right) quiz.score++;
+    $("#quizCard").querySelectorAll(".q-opt").forEach((el, i) => {
+      el.disabled = true;
+      if (q.opts[i].ok) el.classList.add("ok");
+      else if (i === k) el.classList.add("bad");
+      else el.classList.add("dim");
+    });
+    const fb = $("#qFb");
+    fb.className = "q-fb " + (right ? "ok" : "bad");
+    fb.innerHTML = `<b>${right ? "⭕ 정답이에요!" : "❌ 아쉬워요."}</b>
+      <span>${esc(q.d.hanja)} (${esc(q.d.word)}) — ${esc(q.d.meaning)}</span>`;
+    right ? sfx.found() : sfx.wrong();
+    $("#qScore").textContent = `맞힌 개수 ${quiz.score}`;
+    const nb = $("#qNext");
+    nb.classList.remove("hidden");
+    nb.textContent = quiz.i + 1 < quiz.items.length ? "다음 문제 →" : "결과 보기 →";
+  }
+
+  function quizNext() {
+    if (quiz.i + 1 < quiz.items.length) {
+      quiz.i++;
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      renderQuizResult();
+    }
+  }
+
+  function renderQuizResult() {
+    const total = quiz.items.length;
+    const sc = quiz.score;
+    const perfect = sc === total;
+    const pct = Math.round((sc / total) * 100);
+    const key = String(quiz.setId);
+    const prev = store.quizBest[key];
+    if (prev == null || sc > prev) { store.quizBest[key] = sc; save(); }
+    const s = quiz.setId === "all" ? null : SETS.find((x) => x.id === quiz.setId);
+    const nextS = s ? SETS.find((x) => x.id === s.id + 1) : null;
+    const allDone = clearedCount() >= TOTAL;
+    const msg = perfect ? "만점이에요! 성어를 완벽하게 기억하고 있네요. 🎉"
+      : pct >= 80 ? "아주 잘했어요! 조금만 더 다듬으면 만점이에요."
+      : pct >= 60 ? "좋아요! 틀린 성어는 아래에서 한 번 더 읽어 보세요."
+      : "괜찮아요. 아래 정리된 성어를 한 번 더 읽고 다시 도전해 봐요!";
+    $("#quizPlay").classList.add("hidden");
+    const box = $("#quizResult");
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <div class="result-card">
+        <span class="rs-badge">🏁 ${esc(quiz.title)}</span>
+        <div class="rs-score">${sc}<span>/${total}</span></div>
+        <h3>${perfect ? "만점! 완벽해요 🎉" : pct >= 80 ? "아주 잘했어요!" : "한 번 더 보면 더 좋아요"}</h3>
+        <p class="rs-msg">${msg}</p>
+        <h4 class="rs-head">📖 성어 다시 보기</h4>
+        <ul class="rs-list">${quiz.items.map((q) => {
+          const ok = q.picked != null && q.opts[q.picked].ok;
+          return `<li class="${ok ? "ok" : "bad"}"><em>${ok ? "⭕" : "❌"}</em><b>${esc(q.d.hanja)}</b><span>${esc(q.d.word)}</span><i>${esc(q.d.meaning)}</i></li>`;
+        }).join("")}</ul>
+        <div class="rs-btns">
+          <button class="btn btn-primary" id="rsAgain">🔁 다시 풀기</button>
+          ${nextS ? `<button class="btn btn-mint" id="rsNextSet">${nextS.id}세트로 →</button>` : ""}
+          ${allDone ? `<button class="btn btn-mint" id="rsCert">🎓 최종 완주 인증서</button>` : ""}
+          <button class="btn btn-ghost" id="rsHome">🏠 세트 목록</button>
+        </div>
+      </div>`;
+    $("#rsAgain").onclick = () => startQuiz(s ? s.id : null);
+    const ns = $("#rsNextSet"); if (ns) ns.onclick = () => openSet(nextS.id);
+    const rc = $("#rsCert"); if (rc) rc.onclick = () => { renderCert(); show("screenCert"); };
+    $("#rsHome").onclick = () => { renderHome(); show("screenHome"); };
+    if (perfect) { fireConfetti(2400); sfx.fanfare(); }
+    window.scrollTo({ top: 0 });
+    paintHeader();
+  }
+
   /* ---------------- 인증서 ---------------- */
   function renderCert() {
     const n = clearedCount();
@@ -439,10 +686,18 @@
   /* ---------------- 이벤트 ---------------- */
   $("#startBtn").onclick = () => { AC(); const nx = DATA.find((d) => !store.cleared[d.id]) || DATA[0]; openStage(nx.id); };
   $("#homeBtn").onclick = () => { renderHome(); show("screenHome"); };
-  $("#backBtn").onclick = () => { renderHome(); show("screenHome"); };
+  $("#backBtn").onclick = () => { if (cur) openSet(setOfStage(cur.id).id); else { renderHome(); show("screenHome"); } };
   $("#soundBtn").onclick = () => { store.sound = !store.sound; save(); paintHeader(); if (store.sound) { AC(); sfx.tap(); } };
   $("#stampBtn").onclick = () => { renderHome(); show("screenHome"); setTimeout(() => $(".stamp-board").scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
   $("#certBtn").onclick = () => { renderCert(); show("screenCert"); };
+  $("#quizBtn").onclick = () => { AC(); startQuiz(null); };
+  $("#certQuiz").onclick = () => { AC(); startQuiz(null); };
+  $("#setBack").onclick = () => { renderHome(); show("screenHome"); };
+  $("#quizBack").onclick = () => {
+    if (quiz && quiz.setId !== "all") openSet(quiz.setId);
+    else { renderHome(); show("screenHome"); }
+  };
+  $("#qNext").onclick = quizNext;
   $("#hintBtn").onclick = () => { const b = $("#hintBox"); if (b.classList.contains("hidden")) { showHint(); sfx.tap(); } else b.classList.add("hidden"); };
   $("#clearFoundBtn").onclick = () => { found = []; store.found[cur.id] = []; save(); renderPieces(); };
   $("#checkBtn").onclick = checkAnswer;

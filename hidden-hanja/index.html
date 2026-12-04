@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>숨은 한자 찾기 · 성어 편</title>
-<meta name="description" content="그림 속에 숨어 있는 글자(부수)를 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 — 숨은 한자 찾기(성어) 19문제">
+<meta name="description" content="문제마다 사자성어 하나 — 성어의 한자·독음·뜻을 먼저 읽고, 그림 속에 숨은 파자를 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 (5·5·5·4 네 세트, 19문제 + 세트별 복습 퀴즈)">
 <meta name="theme-color" content="#FFF8F3">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <canvas id="confetti" class="hidden"></canvas>
@@ -25,45 +25,88 @@
     </div>
   </div>
 
-  <!-- ===== 홈 ===== -->
+  <!-- ===== 홈 : 4개 세트 ===== -->
   <section class="screen" id="screenHome">
     <div class="hero">
-      <span class="hero-badge">한문 수업 활동 · 그림 속 숨은 글자 찾기</span>
+      <span class="hero-badge">한문 수업 활동 · 그림 속 숨은 파자 찾기</span>
       <h1 class="hero-title">그림 속에 숨은 한자를<br>찾아낼 수 있나요?</h1>
       <p class="hero-sub">
-        그림 구석구석에 글자(부수)가 몰래 숨어 있어요. 숨어 있는 글자를 모두 찾아 누르고,
+        문제마다 <b>사자성어 하나</b>씩. 먼저 성어의 한자·독음·뜻을 읽고 나서,
+        그림 구석구석에 몰래 숨어 있는 파자를 찾아 누르고,
         흩어진 조각을 모아 <b>사자성어 4글자</b>를 완성해 보세요.
-        문제마다 <b>‘通’ 도장</b>이 하나씩 찍혀요.
+        5문제씩 <b>네 세트</b>로 나누어 두었으니, 원하는 세트부터 시작해도 좋아요.
       </p>
       <div class="hero-btns">
-        <button class="btn btn-primary" id="startBtn">▶ 1번 문제부터 시작</button>
+        <button class="btn btn-primary" id="startBtn">▶ 1세트부터 시작</button>
         <button class="btn btn-ghost hidden" id="resumeBtn">이어서 하기</button>
       </div>
-      <p class="hero-note" id="heroNote">19문제 · 그림은 학습지 원본 그대로</p>
+      <p class="hero-note" id="heroNote">4세트(5·5·5·4) · 그림은 학습지 원본 그대로</p>
     </div>
+
+    <div class="set-grid" id="setGrid"></div>
 
     <div class="card stamp-board">
       <h2 class="section-head">🏵️ 나의 도장판 <span class="count" id="boardCount">0 / 19</span></h2>
       <div class="stamp-grid" id="stampGrid"></div>
       <div class="panel-tools tools-left" style="margin-top:14px">
+        <button class="btn btn-ghost small" id="quizBtn">🏁 전체 복습 퀴즈 (19문제)</button>
         <button class="btn btn-ghost small" id="certBtn">🎓 완주 인증서</button>
         <button class="btn btn-ghost small" id="resetBtn">🔄 기록 초기화</button>
       </div>
     </div>
+  </section>
 
-    <div class="stage-grid" id="stageGrid"></div>
+  <!-- ===== 세트 ===== -->
+  <section class="screen hidden" id="screenSet">
+    <div class="set-head">
+      <button class="icon-btn" id="setBack" title="세트 목록" aria-label="세트 목록">←</button>
+      <div class="set-head-txt">
+        <h2 id="setTitle">1세트 · 1~5번</h2>
+        <p id="setSub">성어 5개</p>
+      </div>
+    </div>
+    <div class="set-tools">
+      <button class="btn btn-primary" id="setNextBtn">▶ 이어서 풀기</button>
+      <button class="btn btn-ghost" id="setQuizBtn">🏁 1세트 복습 퀴즈</button>
+    </div>
+    <p class="set-guide">문제를 누르면 <b>성어의 한자·독음·뜻을 먼저 확인</b>하고, 그림 속 파자를 찾는 순서로 진행돼요.</p>
+    <div class="stage-grid" id="setStageGrid"></div>
   </section>
 
   <!-- ===== 풀이 ===== -->
   <section class="screen hidden" id="screenPlay">
     <div class="play-head">
-      <button class="icon-btn" id="backBtn" title="문제 목록" aria-label="문제 목록">←</button>
+      <button class="icon-btn" id="backBtn" title="세트 목록" aria-label="세트 목록">←</button>
       <span class="stage-no" id="playStageNo">1 / 19</span>
       <div class="prog"><i id="playProgBar" style="width:0%"></i></div>
       <span class="prog-txt" id="playProgTxt">0/19</span>
     </div>
 
-    <div class="play-grid">
+    <!-- 성어 요약 배지 (파자를 찾는 동안 위쪽에 작게 남는다) -->
+    <div class="word-badge hidden" id="wordBadge">
+      <strong class="wb-hanja" id="wbHanja"></strong>
+      <b class="wb-word" id="wbWord"></b>
+      <span class="wb-mean" id="wbMean"></span>
+      <button class="wb-open" id="wbOpen">👀 성어 다시</button>
+    </div>
+
+    <!-- 1단계 · 성어 먼저 알아보기 -->
+    <div class="learn" id="learnBox">
+      <span class="learn-badge">1단계 · 성어 먼저 알아보기</span>
+      <div class="learn-card">
+        <div class="learn-no" id="learnNo">1번 문제</div>
+        <div class="learn-hanja" id="learnHanja">過猶不及</div>
+        <div class="learn-ko"><span class="lbl">독음</span><b id="learnWord">과유불급</b></div>
+        <div class="learn-mean"><span class="lbl">뜻</span><p id="learnMean"></p></div>
+        <ul class="learn-char" id="learnChars"></ul>
+      </div>
+      <div class="learn-actions">
+        <button class="btn btn-primary" id="learnNext">👀 뜻 확인했어요! 이제 그림에서 파자 찾기 →</button>
+      </div>
+      <p class="learn-note">한자와 뜻을 한 번 읽고 나면, 그림 속에 숨은 파자를 찾는 2단계가 시작돼요.</p>
+    </div>
+
+    <div class="play-grid hidden" id="playGrid">
       <div class="figure-card">
         <div class="tag" id="figureTag">그림 속에 6군데</div>
         <img id="figureImg" src="" alt="숨은 한자 그림">
@@ -74,7 +117,7 @@
       </div>
 
       <div class="panel">
-        <h2 id="panelTitle">숨어 있는 글자를 찾아보세요</h2>
+        <h2 id="panelTitle">숨어 있는 파자를 찾아보세요</h2>
         <p class="sub" id="panelSub">그림 속 같은 모양을 찾아 누르면 ‘찾았다’ 표시가 돼요. 다 찾았으면 사자성어를 완성해요.</p>
 
         <div class="piece-grid" id="pieceGrid"></div>
@@ -105,14 +148,40 @@
     </div>
   </section>
 
+  <!-- ===== 세트 복습 퀴즈 ===== -->
+  <section class="screen hidden" id="screenQuiz">
+    <div class="quiz-head">
+      <button class="icon-btn" id="quizBack" title="돌아가기" aria-label="돌아가기">←</button>
+      <div class="quiz-head-txt">
+        <h2 id="quizTitle">🏁 1세트 복습 퀴즈</h2>
+        <p id="quizSub">뜻과 한자를 다시 확인해 보세요.</p>
+      </div>
+    </div>
+
+    <div class="quiz-play" id="quizPlay">
+      <div class="quiz-bar">
+        <span class="q-no" id="qNo">문제 1 / 5</span>
+        <div class="prog"><i id="qProgBar" style="width:0%"></i></div>
+        <span class="q-score" id="qScore">맞힌 개수 0</span>
+      </div>
+      <div class="quiz-card" id="quizCard"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-primary hidden" id="qNext">다음 문제 →</button>
+      </div>
+    </div>
+
+    <div class="quiz-result hidden" id="quizResult"></div>
+  </section>
+
   <!-- ===== 인증서 ===== -->
   <section class="screen hidden" id="screenCert">
     <div class="cert-wrap">
       <div class="cert" id="certBody"></div>
     </div>
     <div class="cert-actions no-print">
+      <button class="btn btn-mint" id="certQuiz">🏁 전체 복습 퀴즈</button>
       <button class="btn btn-ghost" id="certPrint">🖨️ 인쇄 · 저장</button>
-      <button class="btn btn-ghost" id="certHome">🏠 문제 목록으로</button>
+      <button class="btn btn-ghost" id="certHome">🏠 세트 목록으로</button>
     </div>
   </section>
 </div>
@@ -134,6 +203,6 @@
 <div class="slam hidden" id="slam"><div class="seal">通</div></div>
 
 <script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
