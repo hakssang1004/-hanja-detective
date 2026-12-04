@@ -335,6 +335,7 @@ body{
 .cert-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 
 .cert{overflow:hidden}
+.cert.has-seal{padding-bottom:104px}
 .cert .seal-fin{
   position:absolute;right:14px;bottom:14px;width:74px;height:74px;border-radius:50%;
   border:5px solid #E2596F;color:#E2596F;background:#FFF7F8E6;display:grid;place-items:center;

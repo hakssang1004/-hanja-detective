@@ -421,6 +421,7 @@
       <div class="foot">${dateStr} · 한문 수업 활동 ‘숨은 한자 찾기(성어)’<br>그림 원본: 숨은 한자 찾기(성어) 학습지</div>
       ${all ? '<div class="seal-fin">完走<br>通</div>' : ""}
     `;
+    $("#certBody").classList.toggle("has-seal", all);
     const sync = () => {
       store.ban = $("#certBan").value.trim();
       store.name = $("#certName").value.trim();
