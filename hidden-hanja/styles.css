@@ -303,9 +303,9 @@ body{
 .set-head-txt{min-width:0}
 .set-head h2{margin:0 0 4px;font-size:clamp(18px,4.8vw,22px);font-weight:900;letter-spacing:-.02em}
 .set-head p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
-.set-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.set-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;max-width:760px}
 .set-tools .btn{flex:1;min-width:150px;font-size:14px}
-.set-guide{margin:6px 0 4px;font-size:11.5px;color:#B0A3BA;line-height:1.65}
+.set-guide{margin:6px 0 4px;font-size:12.5px;color:#9D8FA9;line-height:1.65}
 .set-guide b{color:#8A6FA8}
 
 /* ---------- 성어 요약 배지 ---------- */
