@@ -549,20 +549,25 @@ body{
 .figure-help{margin:9px 2px 0;font-size:12px;color:var(--ink-soft);line-height:1.6;text-align:center}
 .figure-help b{color:#C9587F}
 
-/* 찾은 자리에 찍히는 동그라미 */
+/* 찾은 자리에 찍히는 동그라미 — 빨간 색연필로 그은 것처럼 속이 비치는 링 */
 .hotlayer .spot{
-  position:absolute;transform:translate(-50%,-50%);
-  display:grid;place-items:center;border-radius:50%;
-  border:3px solid #F2618E;box-shadow:0 0 0 3px #fff6, 0 4px 12px rgba(200,60,110,.35);
-  background:radial-gradient(circle at 35% 30%,#FFD9E6 0%,#FFB3CE 45%,#F8779F 100%);
-  color:#7C1F45;font-weight:900;font-size:12px;line-height:1;
+  position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt,-2deg));
+  display:block;border-radius:50% 47% 53% 49% / 48% 52% 47% 52%;
+  border:3px solid rgba(224,48,72,.88);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.55), inset 0 0 0 1px rgba(224,48,72,.18);
+  background:transparent;
   animation:spotSlam .42s cubic-bezier(.2,1.5,.4,1) both;
   pointer-events:none;
 }
-.hotlayer .spot i{font-style:normal;font-family:"Noto Serif KR","AppleMyungjo",serif;font-size:1.05em}
+.hotlayer .spot i{
+  position:absolute;left:50%;top:-1.55em;transform:translateX(-50%);
+  font-style:normal;font-family:"Noto Serif KR","AppleMyungjo",serif;font-size:12px;font-weight:900;
+  color:#C41F3E;background:rgba(255,255,255,.86);padding:0 4px;border-radius:6px;
+  line-height:1.45;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.12);
+}
 .hotlayer .spot .num{
-  position:absolute;bottom:-8px;right:-8px;min-width:17px;height:17px;padding:0 3px;border-radius:999px;
-  background:#6B4FA8;color:#fff;font-size:10px;display:grid;place-items:center;box-shadow:0 2px 6px #0003;
+  position:absolute;bottom:-9px;right:-9px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;
+  background:rgba(107,79,168,.85);color:#fff;font-size:9.5px;display:grid;place-items:center;
 }
 @keyframes spotSlam{
   0%{transform:translate(-50%,-50%) scale(.2);opacity:0}

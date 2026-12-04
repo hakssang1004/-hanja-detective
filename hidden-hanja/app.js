@@ -303,17 +303,20 @@
     return img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1.2;
   };
 
-  /* 누른 지점이 어느 파자 자리인지 */
+  /* 누른 지점이 어느 파자 자리인지 — 아직 못 찾은 자리를 먼저 고른다 */
   function hitTarget(xp, yp) {
     const asp = aspectOf();
-    let best = -1, bestD = 1e9;
+    let best = -1, bestD = 1e9;        // 아직 못 찾은 자리 중 가장 가까운 곳
+    let any = -1, anyD = 1e9;          // 이미 찾은 자리 포함 가장 가까운 곳
     cur.pieces.forEach((_, i) => {
       const h = hotAt(i);
       if (!h) return;
       const d = Math.hypot(xp - h.x, (yp - h.y) * asp);
-      if (d <= h.r && d < bestD) { bestD = d; best = i; }
+      if (d > h.r) return;
+      if (d < anyD) { anyD = d; any = i; }
+      if (found.indexOf(i) < 0 && d < bestD) { bestD = d; best = i; }
     });
-    return best;
+    return best >= 0 ? best : any;
   }
 
   /* 찾은 자리에 동그라미 찍기 (그림 + 확대 화면 두 곳 모두) */
@@ -321,13 +324,14 @@
     if (!cur) return;
     layers().forEach((L) => {
       if (!L) return;
-      const size = Math.max(26, (L.clientWidth || 300) * 0.115);
+      const W = L.clientWidth || 300;
       const have = {};
       L.querySelectorAll(".spot").forEach((el) => { have[el.dataset.i] = el; });
       Object.keys(have).forEach((k) => { if (found.indexOf(Number(k)) < 0) have[k].remove(); });
       found.forEach((i) => {
         const h = hotAt(i);
         if (!h) return;
+        const size = Math.max(24, W * h.r * 2 / 100);
         const old = have[i];
         if (old) {
           old.style.left = h.x + "%";
@@ -341,6 +345,7 @@
         el.style.left = h.x + "%";
         el.style.top = h.y + "%";
         el.style.width = el.style.height = size + "px";
+        el.style.setProperty("--tilt", (((i * 37) % 7) - 3) + "deg");
         el.innerHTML = `<i>${esc(cur.pieces[i])}</i><span class="num">${i + 1}</span>`;
         L.appendChild(el);
       });
