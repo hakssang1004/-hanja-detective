@@ -171,7 +171,7 @@
     const done = setCleared(s);
     const best = store.quizBest[s.id];
     $("#setTitle").textContent = `${s.id}세트 · ${s.from}~${s.to}번`;
-    $("#setSub").textContent = `성어 ${n}개 · ${done}/${n} 완료`;
+    $("#setSub").textContent = `성어 ${n}개 · ${done}/${n} 완료` + (best == null ? "" : ` · 퀴즈 최고 ${best}/${n}`);
     $("#setStageGrid").innerHTML = s.items.map(stageCardHtml).join("");
     bindStageCards($("#setStageGrid"));
     $("#setNextBtn").textContent = done >= n ? "↺ 처음부터 다시 보기" : `▶ 이어서 풀기 (${(s.items.find((d) => !store.cleared[d.id]) || s.items[0]).id}번)`;
@@ -179,7 +179,7 @@
       const nx = s.items.find((d) => !store.cleared[d.id]) || s.items[0];
       openStage(nx.id);
     };
-    $("#setQuizBtn").textContent = best == null ? `🏁 ${s.id}세트 복습 퀴즈` : `🏁 ${s.id}세트 복습 퀴즈 (최고 ${best}/${n})`;
+    $("#setQuizBtn").textContent = `🏁 ${s.id}세트 복습 퀴즈`;
     $("#setQuizBtn").onclick = () => startQuiz(s.id);
     paintHeader();
     show("screenSet");

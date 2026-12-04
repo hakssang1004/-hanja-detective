@@ -433,6 +433,15 @@ body{
   .set-btns .btn{min-width:96px;font-size:13px;padding:10px 12px}
 }
 
+
+@media(max-width:520px){
+  .play-head .prog-txt{display:none}
+  .word-badge{gap:6px 8px;padding:9px 11px}
+  .wb-hanja{font-size:18px}
+  .wb-mean{flex:1 1 100%;order:3;-webkit-line-clamp:3;font-size:11.5px}
+  .wb-open{order:2;margin-left:auto}
+}
+
 /* ---------- 도장 쾅 ---------- */
 .slam{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none}
 .slam .seal{
