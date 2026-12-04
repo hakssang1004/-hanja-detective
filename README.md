@@ -19,3 +19,12 @@ made with 하루 (Pickle)
 - 특징: 스테이지마다 `通` 도장(localStorage), 콤보 점수, 초성·힌트, 완주 인증서(이름·학번 입력 후 인쇄)
 - 한자 학습: 정답을 맞힌 직후 **📖 한자 음·뜻 카드**(한자 표기·글자별 훈음·사전 뜻)가 펼쳐지고, 홈의 **📚 한자 어휘 사전**(모달)에서 스테이지별로 복습. 데이터는 `hanja-dict.js`
 - 실행: `jultak-vocab/index.html` (hanja-dict.js · data.js · app.js · styles.css · img/)
+
+## 한문 방탈출 · 교실을 탈출하라! (`escape-room/`)
+
+주연 님이 만든 수업용 한문 방탈출 게임(v1.2) 단독 HTML을 그대로 올린 페이지.
+
+- URL: https://hakssang1004.github.io/-hanja-detective/escape-room/
+- 구성: 교실 7곳(칠판·교탁 등) 사자성어·고사 문제 → 답 숫자 7자리 암호, 제한 시간·힌트·모둠(A~I조) 진행
+- 교사용: `교사` 버튼에서 시간·정답·단서·모둠별 보기 순서 설정, 모둠별 학생용 HTML 내려받기
+- 실행: `escape-room/index.html` 단일 파일 (외부 의존성 없음)
