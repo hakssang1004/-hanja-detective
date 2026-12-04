@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>숨은 한자 찾기 · 성어 편</title>
-<meta name="description" content="문제마다 사자성어 하나 — 성어의 한자·독음·뜻을 먼저 읽고, 그림 속에 숨은 파자를 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 (5·5·5·4 네 세트, 19문제 + 세트별 복습 퀴즈)">
+<meta name="description" content="문제마다 사자성어 하나 — 성어의 한자·독음·뜻을 먼저 읽고, 그림 속에 숨은 파자를 직접 눌러 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 (5·5·5·4 네 세트, 19문제 + 세트별 복습 퀴즈)">
 <meta name="theme-color" content="#FFF8F3">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <canvas id="confetti" class="hidden"></canvas>
@@ -32,8 +32,8 @@
       <h1 class="hero-title">그림 속에 숨은 한자를<br>찾아낼 수 있나요?</h1>
       <p class="hero-sub">
         문제마다 <b>사자성어 하나</b>씩. 먼저 성어의 한자·독음·뜻을 읽고 나서,
-        그림 구석구석에 몰래 숨어 있는 파자를 찾아 누르고,
-        흩어진 조각을 모아 <b>사자성어 4글자</b>를 완성해 보세요.
+        그림 구석구석에 몰래 숨어 있는 파자를 <b>손가락으로 직접 콕!</b> 눌러 찾아요.
+        다 찾으면 흩어진 조각을 모아 <b>사자성어 4글자</b>를 완성해요.
         5문제씩 <b>네 세트</b>로 나누어 두었으니, 원하는 세트부터 시작해도 좋아요.
       </p>
       <div class="hero-btns">
@@ -69,7 +69,7 @@
       <button class="btn btn-primary" id="setNextBtn">▶ 이어서 풀기</button>
       <button class="btn btn-ghost" id="setQuizBtn">🏁 1세트 복습 퀴즈</button>
     </div>
-    <p class="set-guide">문제를 누르면 <b>성어의 한자·독음·뜻을 먼저 확인</b>하고, 그림 속 파자를 찾는 순서로 진행돼요.</p>
+    <p class="set-guide">문제를 누르면 <b>성어의 한자·독음·뜻을 먼저 확인</b>하고, 그림 속 파자를 <b>직접 눌러 찾는</b> 순서로 진행돼요.</p>
     <div class="stage-grid" id="setStageGrid"></div>
   </section>
 
@@ -98,27 +98,39 @@
         <div class="learn-hanja" id="learnHanja">過猶不及</div>
         <div class="learn-ko"><span class="lbl">독음</span><b id="learnWord">과유불급</b></div>
         <div class="learn-mean"><span class="lbl">뜻</span><p id="learnMean"></p></div>
+        <div class="learn-ex" id="learnEx"></div>
         <ul class="learn-char" id="learnChars"></ul>
       </div>
       <div class="learn-actions">
         <button class="btn btn-primary" id="learnNext">👀 뜻 확인했어요! 이제 그림에서 파자 찾기 →</button>
       </div>
-      <p class="learn-note">한자와 뜻을 한 번 읽고 나면, 그림 속에 숨은 파자를 찾는 2단계가 시작돼요.</p>
+      <p class="learn-note">한자와 뜻을 한 번 읽고 나면, 그림 속에 숨은 파자를 <b>직접 눌러</b> 찾는 2단계가 시작돼요.</p>
     </div>
 
     <div class="play-grid hidden" id="playGrid">
       <div class="figure-card">
         <div class="tag" id="figureTag">그림 속에 6군데</div>
-        <img id="figureImg" src="" alt="숨은 한자 그림">
+        <div class="figure-stage" id="figureStage">
+          <img id="figureImg" src="" alt="숨은 한자 그림" draggable="false">
+          <div class="hotlayer" id="hotLayer"></div>
+          <div class="pauseveil hidden" id="pauseVeil">
+            <div class="pv-box">
+              <b>잠깐!</b>
+              <span>막 누르기 금지 👀<br>그림을 천천히 살펴보자!</span>
+              <i><em id="pvCount">2</em>초</i>
+            </div>
+          </div>
+        </div>
         <div class="figure-tools">
           <button class="btn btn-ghost" id="zoomBtn">🔍 크게 보기</button>
           <button class="btn btn-ghost" id="originBtn">🖼️ 원본 학습지</button>
         </div>
+        <p class="figure-help">그림 속에 숨은 글자 모양을 찾아 <b>콕 눌러 보세요.</b> 엉뚱한 곳을 누르면 알려 줄게요.</p>
       </div>
 
       <div class="panel">
         <h2 id="panelTitle">숨어 있는 파자를 찾아보세요</h2>
-        <p class="sub" id="panelSub">그림 속 같은 모양을 찾아 누르면 ‘찾았다’ 표시가 돼요. 다 찾았으면 사자성어를 완성해요.</p>
+        <p class="sub" id="panelSub">그림에서 찾은 글자는 여기 목록에 체크돼요. 그림을 직접 눌러야 찾아져요!</p>
 
         <div class="piece-grid" id="pieceGrid"></div>
         <div class="found-row">
@@ -126,21 +138,24 @@
           <span id="foundTxt">0 / 0</span>
         </div>
         <div class="panel-tools">
-          <button class="btn btn-ghost small" id="hintBtn">💡 힌트 보기</button>
+          <button class="btn btn-ghost small" id="hintBtn">💡 힌트 (반짝)</button>
           <button class="btn btn-ghost small" id="clearFoundBtn">↺ 찾기 표시 지우기</button>
         </div>
         <div class="hintbox hidden" id="hintBox"></div>
 
-        <div class="compose" id="composeBox">
+        <div class="compose locked" id="composeBox">
           <h3>✏️ 사자성어를 완성해요</h3>
           <p class="sub">한자를 차례대로 눌러 4개의 원 안에 넣어 보세요. 원을 누르면 다시 뺄 수 있어요.</p>
-          <div class="slots" id="slots"></div>
-          <div class="bank" id="bank"></div>
-          <div class="compose-actions">
-            <button class="btn btn-ghost" id="undoBtn">↺ 하나 지우기</button>
-            <button class="btn btn-primary" id="checkBtn" disabled>정답 확인</button>
+          <div class="lock-note" id="lockNote">🔒 그림 속 파자를 <b>모두 찾으면</b> 조합 단계가 열려요.</div>
+          <div class="compose-inner" id="composeInner">
+            <div class="slots" id="slots"></div>
+            <div class="bank" id="bank"></div>
+            <div class="compose-actions">
+              <button class="btn btn-ghost" id="undoBtn">↺ 하나 지우기</button>
+              <button class="btn btn-primary" id="checkBtn" disabled>정답 확인</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
           </div>
-          <div class="feedback" id="feedback"></div>
         </div>
 
         <div id="revealBox"></div>
@@ -186,7 +201,7 @@
   </section>
 </div>
 
-<!-- 확대 모달 -->
+<!-- 확대 모달 : 여기서도 직접 눌러 찾을 수 있다 -->
 <div class="modal hidden" id="zoomModal">
   <div class="modal-head">
     <span class="t" id="zoomTitle">그림 크게 보기</span>
@@ -196,13 +211,22 @@
       <button id="zoomClose" aria-label="닫기">✕</button>
     </span>
   </div>
-  <div class="modal-body" id="zoomBody"><img id="zoomImg" src="" alt="확대한 그림"></div>
-  <div class="modal-foot">손가락으로 밀어서 옮겨 보세요 · 그림은 원본 그대로예요</div>
+  <div class="modal-body" id="zoomBody">
+    <div class="zoom-holder" id="zoomHolder">
+      <img id="zoomImg" src="" alt="확대한 그림" draggable="false">
+      <div class="hotlayer" id="zoomLayer"></div>
+    </div>
+  </div>
+  <div class="modal-foot">그림을 눌러도 숨은 글자를 찾을 수 있어요 · 손가락으로 밀어서 옮겨 보세요</div>
 </div>
 
 <div class="slam hidden" id="slam"><div class="seal">通</div></div>
+<div class="combo-badge hidden" id="comboBadge">🔥 2연속 발견!</div>
+<div class="toast hidden" id="toast"></div>
 
-<script src="data.js?v=2"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=3"></script>
+<script src="examples.js?v=1"></script>
+<script src="hotspots.js?v=1"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

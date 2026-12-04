@@ -9,6 +9,34 @@
   const TOTAL = DATA.length;
   const KEY = "hanjaHiddenSeong_v1";
 
+  /* 그림 속 숨은 파자 좌표 · 생활 예문 붙이기 */
+  const HOTS = window.HH_HOT || {};
+  const EXS = window.HH_EX || {};
+  const R_DEF = window.HH_R || 5.6;
+  DATA.forEach((d) => {
+    d.hot = (HOTS[d.id] || []).slice();
+    d.ex = EXS[d.id] || "";
+  });
+  const fmtTime = (sec) => {
+    if (sec == null) return "—";
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return (m ? m + "분 " : "") + s + "초";
+  };
+  const statOf = (ids) => {
+    let miss = 0, sec = 0, n = 0;
+    ids.forEach((id) => {
+      const st = store.stats[id];
+      if (!st) return;
+      miss += st.miss || 0; sec += st.sec || 0; n += st.n || 0;
+    });
+    return n ? { miss, sec, n } : null;
+  };
+  const accOf = (st) => {
+    if (!st) return null;
+    const total = st.n + st.miss;   // 찾은 개수 + 헛누른 횟수
+    return total ? Math.round((st.n / total) * 100) : 100;
+  };
+
   /* 4개 세트(5·5·5·4) — 잠금 없이 어느 세트든 바로 들어갈 수 있다 */
   const SETS = [
     { id: 1, from: 1, to: 5 },
@@ -22,7 +50,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------------- 저장 ---------------- */
-  const fresh = () => ({ found: {}, cleared: {}, quizBest: {}, name: "", ban: "", sound: true, last: 1 });
+  const fresh = () => ({ found: {}, cleared: {}, quizBest: {}, stats: {}, name: "", ban: "", sound: true, last: 1 });
   let store = fresh();
   try {
     const raw = localStorage.getItem(KEY);
@@ -31,6 +59,7 @@
   store.found = store.found || {};
   store.cleared = store.cleared || {};
   store.quizBest = store.quizBest || {};
+  store.stats = store.stats || {};
   delete store.seen;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const clearedCount = () => TOTAL - DATA.filter((d) => !store.cleared[d.id]).length;
@@ -192,14 +221,24 @@
   let bankTiles = [];   // [{id, ch}]
   let wrongCount = 0;
 
+  /* 찾기(그림 터치) 진행 상태 */
+  let misses = 0;       // 이 문제에서 헛누른 횟수
+  let combo = 0;        // 헛손질 없이 연속으로 찾은 수
+  let missTimes = [];   // 막 누르기(난타) 감지용
+  let paused = false;   // 잠깐 쉬어가기 중
+  let findStart = 0;    // 찾기 시작 시각
+  let hintTurn = 0;     // 힌트 돌아가며 보여주기
+
   function openStage(id) {
     cur = DATA.find((d) => d.id === id) || DATA[0];
     store.last = cur.id; save();
-    found = (store.found[cur.id] || []).slice();
+    found = (store.found[cur.id] || []).filter((i) => i >= 0 && i < cur.pieces.length);
     wrongCount = 0;
     slotTiles = [null, null, null, null];
+    misses = 0; combo = 0; missTimes = []; paused = false; findStart = 0; hintTurn = 0;
 
     $("#playStageNo").textContent = cur.id + " / " + TOTAL;
+    $("#figureImg").onload = () => renderSpots();
     $("#figureImg").src = cur.img;
     $("#figureImg").alt = cur.id + "번 문제 그림";
     $("#figureTag").textContent = `그림 속에 ${cur.pieces.length}군데`;
@@ -209,6 +248,9 @@
     $("#revealBox").innerHTML = "";
     $("#composeBox").classList.remove("hidden");
     $("#slots").classList.remove("good");
+    $("#pauseVeil").classList.add("hidden");
+    $("#hotLayer").innerHTML = "";
+    $("#zoomLayer").innerHTML = "";
     buildBank();
     renderPieces();
     renderSlots();
@@ -227,6 +269,8 @@
     $("#learnHanja").textContent = cur.hanja;
     $("#learnWord").textContent = cur.word;
     $("#learnMean").textContent = cur.meaning;
+    $("#learnEx").innerHTML = cur.ex ? esc(cur.ex) : "";
+    $("#learnEx").style.display = cur.ex ? "" : "none";
     $("#learnChars").innerHTML = Array.from(cur.hanja).map((c, i) =>
       `<li><b>${esc(c)}</b><span>${esc(cur.hun[i] || "")}</span></li>`).join("");
     const btn = $("#learnNext");
@@ -243,34 +287,226 @@
     $("#wbWord").textContent = cur.word;
     $("#wbMean").textContent = cur.meaning;
     $("#wbOpen").onclick = () => showLearn(true);
+    if (!findStart) findStart = Date.now();
+    renderSpots();
+    sfx.tap();
+  }
+
+  /* ---------- 그림 위 직접 터치 찾기 ---------- */
+  const layers = () => [$("#hotLayer"), $("#zoomLayer")];
+  const hotAt = (i) => {
+    const h = cur.hot[i];
+    return h ? { x: h[0], y: h[1], r: h[2] || R_DEF } : null;
+  };
+  const aspectOf = () => {
+    const img = $("#figureImg");
+    return img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1.2;
+  };
+
+  /* 누른 지점이 어느 파자 자리인지 */
+  function hitTarget(xp, yp) {
+    const asp = aspectOf();
+    let best = -1, bestD = 1e9;
+    cur.pieces.forEach((_, i) => {
+      const h = hotAt(i);
+      if (!h) return;
+      const d = Math.hypot(xp - h.x, (yp - h.y) * asp);
+      if (d <= h.r && d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  /* 찾은 자리에 동그라미 찍기 (그림 + 확대 화면 두 곳 모두) */
+  function renderSpots() {
+    if (!cur) return;
+    layers().forEach((L) => {
+      if (!L) return;
+      const size = Math.max(26, (L.clientWidth || 300) * 0.115);
+      const have = {};
+      L.querySelectorAll(".spot").forEach((el) => { have[el.dataset.i] = el; });
+      Object.keys(have).forEach((k) => { if (found.indexOf(Number(k)) < 0) have[k].remove(); });
+      found.forEach((i) => {
+        const h = hotAt(i);
+        if (!h) return;
+        const old = have[i];
+        if (old) {
+          old.style.left = h.x + "%";
+          old.style.top = h.y + "%";
+          old.style.width = old.style.height = size + "px";
+          return;
+        }
+        const el = document.createElement("div");
+        el.className = "spot";
+        el.dataset.i = i;
+        el.style.left = h.x + "%";
+        el.style.top = h.y + "%";
+        el.style.width = el.style.height = size + "px";
+        el.innerHTML = `<i>${esc(cur.pieces[i])}</i><span class="num">${i + 1}</span>`;
+        L.appendChild(el);
+      });
+    });
+  }
+
+  function missMark(xp, yp, msg) {
+    layers().forEach((L) => {
+      if (!L) return;
+      const el = document.createElement("div");
+      el.className = "miss";
+      el.style.left = xp + "%";
+      el.style.top = yp + "%";
+      el.textContent = "✕";
+      L.appendChild(el);
+      const note = document.createElement("div");
+      note.className = "hitmsg";
+      note.style.left = Math.min(84, Math.max(16, xp)) + "%";
+      note.style.top = Math.min(92, yp + 4.5) + "%";
+      note.textContent = msg;
+      L.appendChild(note);
+      setTimeout(() => { el.remove(); note.remove(); }, 1500);
+    });
+  }
+
+  let toastT = 0;
+  function toast(msg, warn) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.className = "toast" + (warn ? " warn" : "");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.add("hidden"), 2000);
+  }
+
+  let comboB = 0;
+  function showCombo(n) {
+    const el = $("#comboBadge");
+    el.textContent = `🔥 ${n}연속 발견!`;
+    el.className = "combo-badge";
+    clearTimeout(comboB);
+    comboB = setTimeout(() => el.classList.add("hidden"), 1500);
+    sfx.found();
+  }
+
+  /* 막 누르기(난타) 막기 — 짧은 쉬어가기 */
+  function startPause() {
+    paused = true;
+    missTimes = [];
+    // 확대 화면에서 막 눌렀다면 확대를 닫고 그림에서 쉬어가기 안내를 보여준다
+    if (!$("#zoomModal").classList.contains("hidden")) {
+      $("#zoomModal").classList.add("hidden");
+      $("#zoomLayer").innerHTML = "";
+    }
+    const veil = $("#pauseVeil");
+    veil.classList.remove("hidden");
+    let n = 2;
+    $("#pvCount").textContent = n;
+    sfx.untick();
+    const t = setInterval(() => {
+      n--;
+      if (n <= 0) {
+        clearInterval(t);
+        veil.classList.add("hidden");
+        paused = false;
+      } else $("#pvCount").textContent = n;
+    }, 1000);
+  }
+
+  function registerMiss(xp, yp) {
+    const now = Date.now();
+    misses++;
+    combo = 0;
+    missTimes.push(now);
+    missTimes = missTimes.filter((t) => now - t < 2600);
+    sfx.wrong();
+    missMark(xp, yp, "여기는 아니에요! 그림을 조금 더 살펴보세요");
+    if (missTimes.length >= 4) startPause();
+  }
+
+  function allFound() {
+    renderPieces();
+    $("#composeBox").classList.remove("locked");
+    toast("🎉 모두 찾았어요! 이제 사자성어를 완성해 볼까요?");
+    sfx.correct();
+    setTimeout(() => $("#composeBox").scrollIntoView({ behavior: "smooth", block: "nearest" }), 260);
+  }
+
+  /* 그림(또는 확대 그림)에서 누른 지점 처리 */
+  function handleTap(xp, yp) {
+    if (paused || !cur) return;
+    const i = hitTarget(xp, yp);
+    if (i < 0) { registerMiss(xp, yp); return; }
+    if (found.indexOf(i) >= 0) {
+      toast("여기는 이미 찾았어요! 다른 글자를 찾아보세요 👀");
+      sfx.untick();
+      return;
+    }
+    found.push(i);
+    found.sort((a, b) => a - b);
+    store.found[cur.id] = found.slice(); save();
+    combo++;
+    sfx.found();
+    renderSpots();
+    renderPieces();
+    if (combo >= 2) showCombo(combo);
+    if (found.length >= cur.pieces.length) allFound();
+  }
+
+  function bindLayer(el) {
+    if (!el) return;
+    const onTap = (ev) => {
+      const img = el === $("#zoomLayer") ? $("#zoomImg") : $("#figureImg");
+      const r = img.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX);
+      const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY);
+      const xp = ((cx - r.left) / r.width) * 100;
+      const yp = ((cy - r.top) / r.height) * 100;
+      if (xp < 0 || yp < 0 || xp > 100 || yp > 100) return;
+      handleTap(xp, yp);
+    };
+    el.addEventListener("click", (ev) => { ev.preventDefault(); onTap(ev); });
+    el.addEventListener("touchstart", (ev) => { ev.preventDefault(); onTap(ev); }, { passive: false });
+  }
+
+  /* 힌트 : 아직 못 찾은 파자 한 곳을 2초 동안 반짝 */
+  function pulseHint() {
+    const left = cur.pieces.map((_, i) => i).filter((i) => found.indexOf(i) < 0 && hotAt(i));
+    if (!left.length) {
+      toast("모두 찾았어요! 아래에서 사자성어를 완성해 보세요 ✏️");
+      return;
+    }
+    const i = left[hintTurn++ % left.length];
+    const h = hotAt(i);
+    layers().forEach((L) => {
+      if (!L) return;
+      const d = Math.max(58, (L.clientWidth || 300) * 0.2);
+      const el = document.createElement("div");
+      el.className = "pulse";
+      el.style.left = h.x + "%";
+      el.style.top = h.y + "%";
+      el.style.width = el.style.height = d + "px";
+      L.appendChild(el);
+      setTimeout(() => el.remove(), 2150);
+    });
     sfx.tap();
   }
 
   function renderPieces() {
+    const all = found.length >= cur.pieces.length;
     $("#pieceGrid").innerHTML = cur.pieces.map((p, i) => {
       const on = found.indexOf(i) >= 0;
       const isText = p.length > 1;
-      return `<button class="piece ${on ? "found" : ""}" data-i="${i}">
+      return `<div class="piece ${on ? "found" : ""}">
         <span class="glyph" style="${isText ? "font-size:14px;font-family:inherit;font-weight:900" : ""}">${esc(p)}</span>
         <span class="no">${i + 1}</span>
-      </button>`;
+        <span class="soon">${on ? "찾음!" : "그림에서 찾기"}</span>
+      </div>`;
     }).join("");
-    $("#pieceGrid").querySelectorAll(".piece").forEach((el) => {
-      el.onclick = () => toggleFound(Number(el.dataset.i));
-    });
     const pct = cur.pieces.length ? (found.length / cur.pieces.length) * 100 : 0;
     $("#foundBar").style.width = pct + "%";
     $("#foundTxt").textContent = found.length + " / " + cur.pieces.length + " 찾음";
-    $("#panelTitle").textContent = found.length >= cur.pieces.length ? "모두 찾았어요! 이제 사자성어를 완성해요 ✏️" : "숨어 있는 글자를 찾아보세요";
-  }
-
-  function toggleFound(i) {
-    const k = found.indexOf(i);
-    if (k >= 0) { found.splice(k, 1); sfx.untick(); }
-    else { found.push(i); sfx.found(); }
-    found.sort((a, b) => a - b);
-    store.found[cur.id] = found.slice(); save();
-    renderPieces();
+    $("#panelTitle").textContent = all ? "모두 찾았어요! 이제 사자성어를 완성해요 ✏️" : "숨어 있는 파자를 찾아보세요";
+    $("#composeBox").classList.toggle("locked", !all);
+    $("#lockNote").innerHTML = all ? "" : `🔒 그림 속 파자를 <b>모두 찾으면</b> 조합 단계가 열려요. (${found.length}/${cur.pieces.length})`;
+    if (!all) $("#slots").classList.remove("good");
   }
 
   /* ---------------- 조합 ---------------- */
@@ -354,6 +590,12 @@
     store.cleared[cur.id] = true;
     // 찾기 표시도 함께 저장
     if (found.length) { store.found[cur.id] = found.slice(); }
+    // 걸린 시간 · 헛누른 횟수 기록 (더 좋은 기록으로 유지)
+    const sec = findStart ? Math.max(1, Math.round((Date.now() - findStart) / 1000)) : 0;
+    const prev = store.stats[cur.id];
+    if (!prev || misses < prev.miss || (misses === prev.miss && sec < prev.sec)) {
+      store.stats[cur.id] = { miss: misses, sec, n: cur.pieces.length };
+    }
     save();
     sfx.correct();
     $("#slots").classList.add("good");
@@ -388,6 +630,7 @@
           </div>`).join("")}
         </div>
         <div class="note-box">💬 ${esc(cur.note)}</div>
+        ${cur.ex ? `<div class="ex-line"><b>😄 생활 속 예문</b> · ${esc(cur.ex)}</div>` : ""}
         ${cur.sourceNote ? `<div class="note-box" style="background:#FFF9EC;border-color:#F0E0B8;color:#8A6E2E">✳️ ${esc(cur.sourceNote)}</div>` : ""}
         ${isSetLast ? `<div class="set-fin">🏁 <b>${setCleared(s) >= s.items.length ? `${s.id}세트 성어 ${s.items.length}개를 모두 풀었어요!` : `${s.id}세트의 마지막 문제예요!`}</b><span>이제 ${s.id}세트 복습 퀴즈로 기억을 확인해 볼까요?</span></div>` : ""}
         <div class="panel-tools">
@@ -451,16 +694,19 @@
     zoom = 1;
     $("#zoomImg").src = cur.img;
     $("#zoomTitle").textContent = `${cur.id}번 그림 · 크게 보기`;
-    applyZoom();
     $("#zoomModal").classList.remove("hidden");
+    applyZoom();
+    setTimeout(renderSpots, 60);
   }
   function applyZoom() {
-    const img = $("#zoomImg");
-    img.style.width = Math.round(zoom * 100) + "%";
+    const body = $("#zoomBody");
+    const base = Math.max(240, (body.clientWidth || 360) - 24);
+    $("#zoomHolder").style.width = Math.round(base * zoom) + "px";
+    renderSpots();
   }
   $("#zoomIn").onclick = () => { zoom = Math.min(3.4, zoom + 0.55); applyZoom(); };
   $("#zoomOut").onclick = () => { zoom = Math.max(1, zoom - 0.55); applyZoom(); };
-  $("#zoomClose").onclick = () => $("#zoomModal").classList.add("hidden");
+  $("#zoomClose").onclick = () => { $("#zoomModal").classList.add("hidden"); $("#zoomLayer").innerHTML = ""; };
   $("#zoomModal").onclick = (e) => { if (e.target.id === "zoomModal" || e.target.id === "zoomBody") $("#zoomModal").classList.add("hidden"); };
 
   /* ---------------- 꽃가루 ---------------- */
@@ -622,6 +868,7 @@
         <div class="rs-score">${sc}<span>/${total}</span></div>
         <h3>${perfect ? "만점! 완벽해요 🎉" : pct >= 80 ? "아주 잘했어요!" : "한 번 더 보면 더 좋아요"}</h3>
         <p class="rs-msg">${msg}</p>
+        ${statChipsHtml((s ? s.items : DATA).map((d) => d.id))}
         <h4 class="rs-head">📖 성어 다시 보기</h4>
         <ul class="rs-list">${quiz.items.map((q) => {
           const ok = q.picked != null && q.opts[q.picked].ok;
@@ -644,6 +891,16 @@
   }
 
   /* ---------------- 인증서 ---------------- */
+  function statChipsHtml(ids) {
+    const st = statOf(ids);
+    if (!st) return `<div class="stat-chips"><span>그림 찾기 기록이 아직 없어요</span></div>`;
+    return `<div class="stat-chips">
+      <span class="${st.miss ? "warn" : ""}">🙈 헛누른 횟수 ${st.miss}번</span>
+      <span>🎯 찾기 정확도 ${accOf(st)}%</span>
+      <span>⏱️ 걸린 시간 ${fmtTime(st.sec)}</span>
+    </div>`;
+  }
+
   function renderCert() {
     const n = clearedCount();
     const all = n >= TOTAL;
@@ -663,6 +920,7 @@
         <div class="stat"><b>${n}/${TOTAL}</b><span>완성한 사자성어</span></div>
         <div class="stat"><b>${n}</b><span>通 도장</span></div>
       </div>
+      ${statChipsHtml(DATA.map((d) => d.id))}
       <div class="stampgrid">${DATA.map((d) => `<i>${store.cleared[d.id] ? "通" : "·"}</i>`).join("")}</div>
       <div class="foot">${dateStr} · 한문 수업 활동 ‘숨은 한자 찾기(성어)’<br>그림 원본: 숨은 한자 찾기(성어) 학습지</div>
       ${all ? '<div class="seal-fin">完走<br>通</div>' : ""}
@@ -697,13 +955,26 @@
     else { renderHome(); show("screenHome"); }
   };
   $("#qNext").onclick = quizNext;
-  $("#hintBtn").onclick = () => { const b = $("#hintBox"); if (b.classList.contains("hidden")) { showHint(); sfx.tap(); } else b.classList.add("hidden"); };
-  $("#clearFoundBtn").onclick = () => { found = []; store.found[cur.id] = []; save(); renderPieces(); };
+  $("#hintBtn").onclick = () => {
+    const b = $("#hintBox");
+    if (b.classList.contains("hidden")) { showHint(); }
+    pulseHint();
+  };
+  $("#clearFoundBtn").onclick = () => {
+    found = [];
+    store.found[cur.id] = [];
+    misses = 0; combo = 0; missTimes = []; findStart = Date.now();
+    save();
+    renderSpots();
+    renderPieces();
+    toast("찾기 표시를 지웠어요. 처음부터 다시 찾아보세요!");
+  };
   $("#checkBtn").onclick = checkAnswer;
   $("#undoBtn").onclick = () => { let i = -1; for (let k = 0; k < 4; k++) if (slotTiles[k] != null) i = k; if (i >= 0) takeBack(i); };
   $("#zoomBtn").onclick = openZoom;
-  $("#figureImg").onclick = openZoom;
-  $("#figureImg").style.cursor = "zoom-in";
+  bindLayer($("#hotLayer"));
+  bindLayer($("#zoomLayer"));
+  window.addEventListener("resize", () => { if (cur) renderSpots(); });
   $("#originBtn").onclick = () => window.open(cur.img, "_blank");
   $("#certPrint").onclick = () => { document.body.classList.add("printing-cert"); setTimeout(() => { window.print(); document.body.classList.remove("printing-cert"); }, 60); };
   $("#certHome").onclick = () => { renderHome(); show("screenHome"); };
