@@ -61,7 +61,7 @@ body{
   box-shadow:var(--shadow-sm);border:2px solid #fff;
 }
 .brand h1{margin:0;font-size:19px;letter-spacing:-.4px;line-height:1.15;font-weight:900}
-.brand h1 small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:0;margin-top:3px}
+.brand h1 small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:0;margin-top:3px;white-space:nowrap}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
 .icon-btn{
   border:2px solid #fff;background:#fff;border-radius:14px;
@@ -119,6 +119,7 @@ body{
 /* 도장판 */
 .stamp-board{margin-top:20px}
 .stamp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+@media(min-width:640px){.stamp-grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .stamp-cell{
   aspect-ratio:1;border-radius:15px;display:grid;place-items:center;
   background:#FBF4EE;border:2px dashed #EEDFD2;font-weight:900;font-size:13px;color:#C9B9C4;
@@ -213,6 +214,7 @@ body{
 .found-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint-d),#9BE3C6);transition:width .3s}
 .found-row span{font-size:12px;font-weight:900;color:var(--mint-dd)}
 .panel-tools{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.panel-tools.tools-left .btn{flex:0 0 auto}
 .panel-tools .btn{flex:1;min-width:112px;font-size:13px;padding:10px 12px}
 
 .hintbox{
@@ -235,7 +237,7 @@ body{
   font-family:"Noto Serif KR","AppleMyungjo",serif;cursor:pointer;transition:.15s;position:relative;
 }
 .slot.filled{border-style:solid;border-color:#F8C7D8;background:linear-gradient(#FFF8FB,#FFEFF5)}
-.slot .idx{position:absolute;bottom:-3px;font-size:10px;font-weight:800;color:#CBB9C4;font-family:inherit}
+.slot .idx{position:absolute;bottom:2px;font-size:10px;font-weight:800;color:#CBB9C4;font-family:inherit;opacity:.55}
 .slot.bad{animation:shake .5s ease;border-color:var(--bad);background:#FFF1EE}
 .slots.good .slot{border-color:#A9E9D0;background:linear-gradient(#F1FDF7,#DFF7EC);animation:pop .45s ease both}
 
@@ -324,12 +326,21 @@ body{
 .cert .stat b{display:block;font-size:19px;color:#D9507E;font-weight:900}
 .cert .stat span{font-size:11px;color:var(--ink-soft);font-weight:800}
 .cert .stampgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:4px 0 14px}
+@media(min-width:520px){.cert .stampgrid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .cert .stampgrid i{
   aspect-ratio:1;border-radius:50%;border:2px solid #F8B9CE;color:#D9507E;background:#FFF6F9;
   display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:900;
 }
 .cert .foot{font-size:11.5px;color:#9C8FA6;line-height:1.7}
 .cert-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+.cert{overflow:hidden}
+.cert .seal-fin{
+  position:absolute;right:14px;bottom:14px;width:74px;height:74px;border-radius:50%;
+  border:5px solid #E2596F;color:#E2596F;background:#FFF7F8E6;display:grid;place-items:center;
+  font-size:15px;font-weight:900;line-height:1.1;text-align:center;transform:rotate(-13deg);
+  opacity:.92;letter-spacing:-.5px;
+}
 
 /* confetti canvas */
 #confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
@@ -340,6 +351,13 @@ body{
   .topbar,.cert-actions,.no-print{display:none !important}
   .cert{box-shadow:none;outline-color:#EAD8E2}
   #app{padding:0}
+}
+@media (max-width:410px){
+  .brand h1 small{display:none}
+  .brand h1{font-size:15.5px}
+  .pill-btn{padding:0 10px;font-size:12px}
+  .icon-btn{width:38px;height:38px}
+  .pill-btn{height:38px}
 }
 @media (max-width:520px){
   .brand h1{font-size:16.5px}

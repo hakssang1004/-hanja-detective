@@ -419,6 +419,7 @@
       </div>
       <div class="stampgrid">${DATA.map((d) => `<i>${store.cleared[d.id] ? "通" : "·"}</i>`).join("")}</div>
       <div class="foot">${dateStr} · 한문 수업 활동 ‘숨은 한자 찾기(성어)’<br>그림 원본: 숨은 한자 찾기(성어) 학습지</div>
+      ${all ? '<div class="seal-fin">完走<br>通</div>' : ""}
     `;
     const sync = () => {
       store.ban = $("#certBan").value.trim();
