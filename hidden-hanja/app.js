@@ -414,7 +414,7 @@
     misses++;
     combo = 0;
     missTimes.push(now);
-    missTimes = missTimes.filter((t) => now - t < 6000);
+    missTimes = missTimes.filter((t) => now - t < 8000);
     const fast = missTimes.filter((t) => now - t < 2600).length;
     sfx.wrong();
     missMark(xp, yp, "여기는 아니에요! 그림을 조금 더 살펴보세요");
