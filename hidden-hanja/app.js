@@ -50,8 +50,16 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* 以의 왼쪽 파자(乚+丶) — 유니코드 1글자로 없는 모양이라 인라인 SVG로 그린다.
+     Noto Serif KR(명조체)의 以 윤곽에서 왼쪽 부분만 떼어 같은 획 굵기·명조 느낌을 맞췄다. */
+  const GLYPHS = {
+    "以L": '<svg class="hh-svg" viewBox="0 0 665 818" aria-hidden="true" focusable="false"><path d="M366 130L355 139C416 195 498 289 524 359C602 410 647 246 366 130ZM18 715L61 800C71 796 79 785 82 774C264 691 400 619 501 566L495 552C403 586 310 619 230 647L220 55C245 51 253 41 254 27L154 18L164 669C102 690 51 707 18 715Z"/></svg>'
+  };
+  const glyphHTML = (p) => GLYPHS[p] || esc(p);
+  const partsHTML = (s) => String(s == null ? "" : s).split("+").map((t) => glyphHTML(t.trim())).join("+");
+
   /* ---------------- 저장 ---------------- */
-  const fresh = () => ({ found: {}, cleared: {}, quizBest: {}, stats: {}, name: "", ban: "", sound: true, last: 1 });
+  const fresh = () => ({ found: {}, cleared: {}, quizBest: {}, stats: {}, hintUsed: {}, name: "", ban: "", sound: true, last: 1 });
   let store = fresh();
   try {
     const raw = localStorage.getItem(KEY);
@@ -61,6 +69,7 @@
   store.cleared = store.cleared || {};
   store.quizBest = store.quizBest || {};
   store.stats = store.stats || {};
+  store.hintUsed = store.hintUsed || {};
   delete store.seen;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const clearedCount = () => TOTAL - DATA.filter((d) => !store.cleared[d.id]).length;
@@ -260,11 +269,22 @@
   let paused = false;   // 잠깐 쉬어가기 중
   let findStart = 0;    // 찾기 시작 시각
   let hintTurn = 0;     // 힌트 돌아가며 보여주기
+  const HINT_MAX = 3;   // 문제당 힌트(반짝) 사용 횟수
+  const hintLeft = () => Math.max(0, HINT_MAX - (store.hintUsed[cur.id] || 0));
+  function paintHintBtn() {
+    const b = $("#hintBtn");
+    if (!b || !cur) return;
+    const left = hintLeft();
+    b.textContent = left > 0 ? `💡 힌트 (${left}회 남음)` : "💡 힌트 소진 (0/3)";
+    b.disabled = left === 0;
+    b.classList.toggle("spent", left === 0);
+  }
 
   function openStage(id) {
     cur = DATA.find((d) => d.id === id) || DATA[0];
     store.last = cur.id; save();
     found = (store.found[cur.id] || []).filter((i) => i >= 0 && i < cur.pieces.length);
+    if (store.cleared[cur.id]) { store.hintUsed[cur.id] = 0; save(); }   // 다시 풀 때는 힌트 3회 새로
     wrongCount = 0;
     slotTiles = [null, null, null, null];
     misses = 0; combo = 0; missTimes = []; paused = false; findStart = 0; hintTurn = 0;
@@ -275,6 +295,7 @@
     $("#figureImg").alt = cur.id + "번 문제 그림";
     $("#figureTag").textContent = `그림 속에 ${cur.pieces.length}군데`;
     $("#hintBox").classList.add("hidden");
+    paintHintBtn();
     $("#feedback").textContent = "";
     $("#feedback").className = "feedback";
     $("#revealBox").innerHTML = "";
@@ -378,7 +399,7 @@
         el.style.top = h.y + "%";
         el.style.width = el.style.height = size + "px";
         el.style.setProperty("--tilt", (((i * 37) % 7) - 3) + "deg");
-        el.innerHTML = `<i>${esc(cur.pieces[i])}</i><span class="num">${i + 1}</span>`;
+        el.innerHTML = `<i>${glyphHTML(cur.pieces[i])}</i><span class="num">${i + 1}</span>`;
         L.appendChild(el);
       });
     });
@@ -532,9 +553,9 @@
     const all = found.length >= cur.pieces.length;
     $("#pieceGrid").innerHTML = cur.pieces.map((p, i) => {
       const on = found.indexOf(i) >= 0;
-      const isText = p.length > 1;
+      const isText = !GLYPHS[p] && p.length > 1;
       return `<div class="piece ${on ? "found" : ""}">
-        <span class="glyph" style="${isText ? "font-size:14px;font-family:inherit;font-weight:900" : ""}">${esc(p)}</span>
+        <span class="glyph" style="${isText ? "font-size:14px;font-family:inherit;font-weight:900" : ""}">${glyphHTML(p)}</span>
         <span class="no">${i + 1}</span>
         <span class="soon">${on ? "찾음!" : "그림에서 찾기"}</span>
       </div>`;
@@ -665,7 +686,7 @@
           ${chars.map((c, i) => `<div class="char-cell">
             <b>${esc(c)}</b>
             <span>${esc(cur.hun[i] || "")}</span>
-            <i>${esc(cur.parts[i] || "")}</i>
+            <i>${partsHTML(cur.parts[i] || "")}</i>
           </div>`).join("")}
         </div>
         <div class="note-box">💬 ${esc(cur.note)}</div>
@@ -711,7 +732,7 @@
     box.innerHTML = `
       <div class="line"><b>내용</b> : ${esc(cur.meaning)}</div>
       <div class="line"><b>힌트</b> : ${esc(cur.hint)}</div>
-      <div class="line"><b>숨어 있는 글자</b> : ${cur.pieces.map((p, i) => `${i + 1}) ${esc(p)}`).join("  ")}</div>
+      <div class="line"><b>숨어 있는 글자</b> : ${cur.pieces.map((p, i) => `${i + 1}) ${glyphHTML(p)}`).join("  ")}</div>
       ${cur.example ? '<div class="src">원본 학습지에서는 그림 설명에 답이 함께 적혀 있는 예시 문제예요.</div>' : ""}
     `;
   }
@@ -995,6 +1016,17 @@
   };
   $("#qNext").onclick = quizNext;
   $("#hintBtn").onclick = () => {
+    if (found.length >= cur.pieces.length) {
+      toast("모두 찾았어요! 아래에서 사자성어를 완성해 보세요 ✏️");
+      return;
+    }
+    if (hintLeft() <= 0) {
+      toast("힌트는 문제당 3번까지예요. 이제 그림을 직접 살펴보세요 👀", true);
+      return;
+    }
+    store.hintUsed[cur.id] = (store.hintUsed[cur.id] || 0) + 1;
+    save();
+    paintHintBtn();
     const b = $("#hintBox");
     if (b.classList.contains("hidden")) { showHint(); }
     pulseHint();

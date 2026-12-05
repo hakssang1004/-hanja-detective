@@ -92,6 +92,8 @@ body{
 .btn-mint{color:#17614A;background:linear-gradient(135deg,#C7F2E0,#A9E9D0);box-shadow:0 8px 18px rgba(95,201,163,.28)}
 .btn-ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);border:2px solid #fff}
 .btn-ghost.small{padding:9px 13px;font-size:13px;border-radius:13px}
+.btn:disabled{opacity:.62;cursor:default;box-shadow:none}
+.btn:disabled:active{transform:none}
 
 /* ---------- home ---------- */
 .hero{text-align:center;padding:14px 6px 6px}
@@ -199,6 +201,8 @@ body{
 }
 .piece:active{transform:scale(.95)}
 .piece .glyph{font-size:25px;line-height:1.15;font-weight:700;font-family:"Noto Serif KR","AppleMyungjo",serif}
+/* 유니코드에 없는 파자(以 왼쪽)를 글자처럼 그리는 인라인 SVG */
+.hh-svg{height:.82em;width:auto;vertical-align:-.02em;display:inline-block;fill:currentColor}
 .piece .no{font-size:10.5px;font-weight:900;color:#B9A8C2}
 .piece.found{
   background:linear-gradient(#EFFCF6,#DFF7EC);border-color:#A9E9D0;box-shadow:0 6px 14px rgba(95,201,163,.18);
