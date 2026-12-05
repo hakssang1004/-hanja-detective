@@ -1,6 +1,6 @@
 /* ==========================================================
    숨은 한자 찾기 · 성어 편  (app.js)
-   원본 학습지 HWPX 「숨은 한자 찾기(성어)」 · 19문제
+   원본 학습지 HWPX 「숨은 한자 찾기(성어)」 · 18문제 (5번 다다익선 제외, 2026-12-05)
    ========================================================== */
 (function () {
   "use strict";
@@ -37,13 +37,14 @@
     return total ? Math.round((st.n / total) * 100) : 100;
   };
 
-  /* 4개 세트(5·5·5·4) — 잠금 없이 어느 세트든 바로 들어갈 수 있다 */
+  /* 4개 세트(4·5·5·4) — 잠금 없이 어느 세트든 바로 들어갈 수 있다 */
   const SETS = [
-    { id: 1, from: 1, to: 5 },
-    { id: 2, from: 6, to: 10 },
-    { id: 3, from: 11, to: 15 },
-    { id: 4, from: 16, to: 19 }
+    { id: 1, from: 1, to: 4 },
+    { id: 2, from: 5, to: 9 },
+    { id: 3, from: 10, to: 14 },
+    { id: 4, from: 15, to: 18 }
   ].map((s) => Object.assign(s, { items: DATA.filter((d) => d.id >= s.from && d.id <= s.to) }));
+  const SET_SHAPE = SETS.map((s) => s.items.length).join("·");   // '4·5·5·4'
   const setOfStage = (id) => SETS.find((s) => id >= s.from && id <= s.to) || SETS[0];
   const setCleared = (s) => s.items.filter((d) => store.cleared[d.id]).length;
   const $ = (s, r) => (r || document).querySelector(s);
@@ -63,6 +64,37 @@
   delete store.seen;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const clearedCount = () => TOTAL - DATA.filter((d) => !store.cleared[d.id]).length;
+
+  /* 진행 기록 이행 — 2026-12-05 다다익선(옛 5번)을 빼고 번호를 당겼다(옛 6~19번 → 5~18번).
+     옛 기록이 남아 있는 기기에서도 도장·찾은 조각이 엉뚝한 문제로 옮겨 가지 않도록 옮겨 담는다. */
+  const STORE_V = 2;
+  const oldToNewId = (id) => {
+    const n = Number(id);
+    if (!isFinite(n) || n === 5) return null;
+    return n > 5 ? n - 1 : n;
+  };
+  (function migrateStore() {
+    if ((store.v || 1) >= STORE_V) return;
+    const remap = (obj) => {
+      const out = {};
+      Object.keys(obj || {}).forEach((k) => {
+        const n = oldToNewId(k);
+        if (n != null) out[n] = obj[k];
+      });
+      return out;
+    };
+    store.found = remap(store.found);
+    store.cleared = remap(store.cleared);
+    store.stats = remap(store.stats);
+    SETS.forEach((s) => {          // 1세트는 문제 수가 줄어 옛 최고 점수가 넘칠 수 있다
+      const b = store.quizBest[s.id];
+      if (b != null && b > s.items.length) store.quizBest[s.id] = s.items.length;
+    });
+    const last = oldToNewId(store.last);
+    store.last = last == null ? 1 : last;
+    store.v = STORE_V;
+    save();
+  })();
 
   /* ---------------- 소리 ---------------- */
   let actx = null;
@@ -134,13 +166,13 @@
   };
 
   function renderHome() {
-    // 19칸 도장판 (전체 진행도)
+    // 18칸 도장판 (전체 진행도)
     $("#stampGrid").innerHTML = DATA.map((d) => {
       const on = !!store.cleared[d.id];
       return `<div class="stamp-cell ${on ? "on" : ""}">${on ? "通" : "?"}<span class="num">${d.id}</span></div>`;
     }).join("");
 
-    // 4개 세트 카드 (5·5·5·4)
+    // 4개 세트 카드 (4·5·5·4)
     $("#setGrid").innerHTML = SETS.map((s) => {
       const n = s.items.length;
       const done = setCleared(s);
@@ -185,10 +217,10 @@
       resume.classList.add("hidden");
     }
     if (n >= TOTAL) {
-      $("#heroNote").textContent = "🎉 19문제를 모두 통과했어요! 인증서를 확인해 보세요.";
+      $("#heroNote").textContent = `🎉 ${TOTAL}문제를 모두 통과했어요! 인증서를 확인해 보세요.`;
       $("#startBtn").textContent = "▶ 1번 문제부터 다시 보기";
     } else {
-      $("#heroNote").textContent = "4세트(5·5·5·4) · 그림은 학습지 원본 그대로 · 모은 도장 " + n + "개";
+      $("#heroNote").textContent = `4세트(${SET_SHAPE}) · 그림은 학습지 원본 그대로 · 모은 도장 ` + n + "개";
     }
     paintHeader();
   }
@@ -789,7 +821,7 @@
     $("#quizTitle").textContent = "🏁 " + quiz.title;
     $("#quizSub").textContent = s
       ? `${s.id}세트 성어 ${pool.length}개 — 뜻과 한자를 다시 확인해 보세요.`
-      : "사자성어 19개 전체 — 마지막으로 한 번에 확인해 보세요.";
+      : `사자성어 ${TOTAL}개 전체 — 마지막으로 한 번에 확인해 보세요.`;
     $("#quizPlay").classList.remove("hidden");
     $("#quizResult").classList.add("hidden");
     renderQuiz();
@@ -917,7 +949,7 @@
       <span class="badge">${all ? "🎉 완주 기념" : "🎓 완주 인증서"}</span>
       <h2>${all ? "숨은 한자 찾기 · 성어 편 완주!" : "숨은 한자 찾기 · 성어 편"}</h2>
       <p class="lead">${all
-        ? "그림 속에 숨은 글자를 모두 찾아내고<br>사자성어 19개를 완성했어요. 정말 대단해요!"
+        ? `그림 속에 숨은 글자를 모두 찾아내고<br>사자성어 ${TOTAL}개를 완성했어요. 정말 대단해요!`
         : `지금까지 사자성어 <b>${n}개</b>를 완성했어요.<br>남은 ${TOTAL - n}문제를 풀면 완주 인증서가 완성돼요.`}</p>
       <div class="who">
         <input id="certBan" class="wide" placeholder="반 (예: 3-10)" value="${esc(store.ban)}" maxlength="10">

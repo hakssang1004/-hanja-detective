@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>숨은 한자 찾기 · 성어 편</title>
-<meta name="description" content="문제마다 사자성어 하나 — 성어의 한자·독음·뜻을 먼저 읽고, 그림 속에 숨은 파자를 직접 눌러 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 (5·5·5·4 네 세트, 19문제 + 세트별 복습 퀴즈)">
+<meta name="description" content="문제마다 사자성어 하나 — 성어의 한자·독음·뜻을 먼저 읽고, 그림 속에 숨은 파자를 직접 눌러 찾아 사자성어를 완성하는 한문 수업 활동 웹 게임 (4·5·5·4 네 세트, 18문제 + 세트별 복습 퀴즈)">
 <meta name="theme-color" content="#FFF8F3">
 <link rel="stylesheet" href="styles.css?v=12">
 </head>
@@ -16,11 +16,11 @@
   <div class="topbar">
     <div class="brand">
       <div class="mark">🔍</div>
-      <h1>숨은 한자 찾기 <small>성어 편 · 사자성어 19</small></h1>
+      <h1>숨은 한자 찾기 <small>성어 편 · 사자성어 18</small></h1>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="soundBtn" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
-      <button class="pill-btn" id="stampBtn" title="도장판"><span class="dot"></span><span id="stampCount">0/19</span></button>
+      <button class="pill-btn" id="stampBtn" title="도장판"><span class="dot"></span><span id="stampCount">0/18</span></button>
       <button class="icon-btn" id="homeBtn" title="처음으로" aria-label="처음으로">🏠</button>
     </div>
   </div>
@@ -34,22 +34,22 @@
         문제마다 <b>사자성어 하나</b>씩. 먼저 성어의 한자·독음·뜻을 읽고 나서,
         그림 구석구석에 몰래 숨어 있는 파자를 <b>손가락으로 직접 콕!</b> 눌러 찾아요.
         다 찾으면 흩어진 조각을 모아 <b>사자성어 4글자</b>를 완성해요.
-        5문제씩 <b>네 세트</b>로 나누어 두었으니, 원하는 세트부터 시작해도 좋아요.
+        문제 수에 맞춰 <b>네 세트</b>(4·5·5·4)로 나누어 두었으니, 원하는 세트부터 시작해도 좋아요.
       </p>
       <div class="hero-btns">
         <button class="btn btn-primary" id="startBtn">▶ 1세트부터 시작</button>
         <button class="btn btn-ghost hidden" id="resumeBtn">이어서 하기</button>
       </div>
-      <p class="hero-note" id="heroNote">4세트(5·5·5·4) · 그림은 학습지 원본 그대로</p>
+      <p class="hero-note" id="heroNote">4세트(4·5·5·4) · 그림은 학습지 원본 그대로</p>
     </div>
 
     <div class="set-grid" id="setGrid"></div>
 
     <div class="card stamp-board">
-      <h2 class="section-head">🏵️ 나의 도장판 <span class="count" id="boardCount">0 / 19</span></h2>
+      <h2 class="section-head">🏵️ 나의 도장판 <span class="count" id="boardCount">0 / 18</span></h2>
       <div class="stamp-grid" id="stampGrid"></div>
       <div class="panel-tools tools-left" style="margin-top:14px">
-        <button class="btn btn-ghost small" id="quizBtn">🏁 전체 복습 퀴즈 (19문제)</button>
+        <button class="btn btn-ghost small" id="quizBtn">🏁 전체 복습 퀴즈 (18문제)</button>
         <button class="btn btn-ghost small" id="certBtn">🎓 완주 인증서</button>
         <button class="btn btn-ghost small" id="resetBtn">🔄 기록 초기화</button>
       </div>
@@ -77,9 +77,9 @@
   <section class="screen hidden" id="screenPlay">
     <div class="play-head">
       <button class="icon-btn" id="backBtn" title="세트 목록" aria-label="세트 목록">←</button>
-      <span class="stage-no" id="playStageNo">1 / 19</span>
+      <span class="stage-no" id="playStageNo">1 / 18</span>
       <div class="prog"><i id="playProgBar" style="width:0%"></i></div>
-      <span class="prog-txt" id="playProgTxt">0/19</span>
+      <span class="prog-txt" id="playProgTxt">0/18</span>
     </div>
 
     <!-- 성어 요약 배지 (파자를 찾는 동안 위쪽에 작게 남는다) -->
@@ -224,9 +224,9 @@
 <div class="combo-badge hidden" id="comboBadge">🔥 2연속 발견!</div>
 <div class="toast hidden" id="toast"></div>
 
-<script src="data.js?v=5"></script>
-<script src="examples.js?v=1"></script>
-<script src="hotspots.js?v=6"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=7"></script>
+<script src="examples.js?v=2"></script>
+<script src="hotspots.js?v=8"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
