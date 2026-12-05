@@ -269,13 +269,13 @@
   let paused = false;   // 잠깐 쉬어가기 중
   let findStart = 0;    // 찾기 시작 시각
   let hintTurn = 0;     // 힌트 돌아가며 보여주기
-  const HINT_MAX = 3;   // 문제당 힌트(반짝) 사용 횟수
+  const HINT_MAX = 1;   // 문제당 힌트(반짝) 사용 횟수
   const hintLeft = () => Math.max(0, HINT_MAX - (store.hintUsed[cur.id] || 0));
   function paintHintBtn() {
     const b = $("#hintBtn");
     if (!b || !cur) return;
     const left = hintLeft();
-    b.textContent = left > 0 ? `💡 힌트 (${left}회 남음)` : "💡 힌트 소진 (0/3)";
+    b.textContent = left > 0 ? `💡 힌트 (${left}회 남음)` : "💡 힌트 소진 (0/1)";
     b.disabled = left === 0;
     b.classList.toggle("spent", left === 0);
   }
@@ -284,7 +284,7 @@
     cur = DATA.find((d) => d.id === id) || DATA[0];
     store.last = cur.id; save();
     found = (store.found[cur.id] || []).filter((i) => i >= 0 && i < cur.pieces.length);
-    if (store.cleared[cur.id]) { store.hintUsed[cur.id] = 0; save(); }   // 다시 풀 때는 힌트 3회 새로
+    if (store.cleared[cur.id]) { store.hintUsed[cur.id] = 0; save(); }   // 다시 풀 때는 힌트 1회 새로
     wrongCount = 0;
     slotTiles = [null, null, null, null];
     misses = 0; combo = 0; missTimes = []; paused = false; findStart = 0; hintTurn = 0;
@@ -1021,7 +1021,7 @@
       return;
     }
     if (hintLeft() <= 0) {
-      toast("힌트는 문제당 3번까지예요. 이제 그림을 직접 살펴보세요 👀", true);
+      toast("힌트는 문제당 1번까지예요. 이제 그림을 직접 살펴보세요 👀", true);
       return;
     }
     store.hintUsed[cur.id] = (store.hintUsed[cur.id] || 0) + 1;
