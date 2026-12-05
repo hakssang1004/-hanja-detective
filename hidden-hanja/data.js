@@ -56,7 +56,7 @@ window.HH_DATA = [
   {
     id: 5,
     hun: ['아홉 구', '죽을 사', '한 일', '날 생'],
-    img: "images/stage05.png",
+    img: "images/stage06.png",
     word: "구사일생",
     hanja: "九死一生",
     meaning: "여러번 죽을 고비를 넘기고 간신히 살아남.",
@@ -68,7 +68,7 @@ window.HH_DATA = [
   {
     id: 6,
     hun: ['날 일', '이룰 취', '달 월', '장수 장'],
-    img: "images/stage06.png",
+    img: "images/stage07.png",
     word: "일취월장",
     hanja: "日就月將",
     meaning: "날로 달로 진보 발전함.",
@@ -80,7 +80,7 @@ window.HH_DATA = [
   {
     id: 7,
     hun: ['권할 권', '착할 선', '징계할 징', '악할 악'],
-    img: "images/stage07.png",
+    img: "images/stage08.png",
     word: "권선징악",
     hanja: "勸善懲惡",
     meaning: "착한 것을 권장하고 악한 것을 징계함.",
@@ -92,7 +92,7 @@ window.HH_DATA = [
   {
     id: 8,
     hun: ['눈 설', '위 상', '더할 가', '서리 상'],
-    img: "images/stage08.png",
+    img: "images/stage09.png",
     word: "설상가상",
     hanja: "雪上加霜",
     meaning: "눈 위에 서리가 내린다는 뜻으로 불행이 엎친데 덮친다는 말.",
@@ -104,7 +104,7 @@ window.HH_DATA = [
   {
     id: 9,
     hun: ['옳을 시', '옳을 시', '아닐 비', '아닐 비'],
-    img: "images/stage09.png",
+    img: "images/stage10.png",
     word: "시시비비",
     hanja: "是是非非",
     meaning: "공평무사하게 옳은 것은 옳다하고 그른 것은 그르다고 판단함.",
@@ -116,7 +116,7 @@ window.HH_DATA = [
   {
     id: 10,
     hun: ['한 일', '조각 편', '붉을 단', '마음 심'],
-    img: "images/stage10.png",
+    img: "images/stage11.png",
     word: "일편단심",
     hanja: "一片丹心",
     meaning: "한 조각 붉은 마음 . 즉 진정에서 우리나는 충성된 마음",
@@ -128,7 +128,7 @@ window.HH_DATA = [
   {
     id: 11,
     hun: ['달릴 주', '말 마', '볼 간', '뫼 산'],
-    img: "images/stage11.png",
+    img: "images/stage12.png",
     word: "주마간산",
     hanja: "走馬看山",
     meaning: "달리는 말 위에서 산천을 구경함. 즉 천천히 살펴 볼 여지가 없이 바쁘게 대강대강 보고 지남을 이르는 말.",
@@ -140,7 +140,7 @@ window.HH_DATA = [
   {
     id: 12,
     hun: ['낮 주', '밭갈 경', '밤 야', '읽을 독'],
-    img: "images/stage12.png",
+    img: "images/stage13.png",
     word: "주경야독",
     hanja: "晝耕夜讀",
     meaning: "낮에는 농사 짓고 밤에는 글을 읽는다는 뜻으로 어렵게 공부 함을 이르는 말.",
@@ -152,7 +152,7 @@ window.HH_DATA = [
   {
     id: 13,
     hun: ['큰 대', '그릇 기', '늦을 만', '이룰 성'],
-    img: "images/stage13.png",
+    img: "images/stage14.png",
     word: "대기만성",
     hanja: "大器晩成",
     meaning: "큰 솥이나 큰 종 같은 것을 만드는데는 시간이 오래 걸리듯이 사람도 크게 될 사람은 느지막이 이루어짐.",
@@ -164,7 +164,7 @@ window.HH_DATA = [
   {
     id: 14,
     hun: ['고기잡을 어', '아비 부', '갈 지', '이로울 리'],
-    img: "images/stage14.png",
+    img: "images/stage15.png",
     word: "어부지리",
     hanja: "漁夫之利",
     meaning: "조개와 황새가 서로 싸우는 바람에 어부가 둘 다 잡아 이익을 보았다는 뜻으로 두 사람이 이해관계로 서로 다투는 사이에 제3자가 이득을 봄을 말함.",
@@ -177,7 +177,7 @@ window.HH_DATA = [
   {
     id: 15,
     hun: ['없을 막', '거스를 역', '갈 지', '벗 우'],
-    img: "images/stage15.png",
+    img: "images/stage16.png",
     word: "막역지우",
     hanja: "莫逆之友",
     meaning: "서로 뜻이 맞는 아주 가까운 친구를 일컫는 뜻을 가진 사자성어",
@@ -190,7 +190,7 @@ window.HH_DATA = [
   {
     id: 16,
     hun: ['달 감', '말씀 언', '이로울 리', '말씀 설'],
-    img: "images/stage16.png",
+    img: "images/stage17.png",
     word: "감언이설",
     hanja: "甘言利說",
     meaning: "귀가 솔깃하도록 남의 비위를 맞추거나 이로운 조건을 내세워 꾀는 말.",
@@ -203,7 +203,7 @@ window.HH_DATA = [
   {
     id: 17,
     hun: ['알 지', '저 피', '알 지', '자기 기'],
-    img: "images/stage17.png",
+    img: "images/stage18.png",
     word: "지피지기",
     hanja: "知彼知己",
     meaning: "상대를 알고 나를 알면 백번 싸워도 위태롭지 않다는 뜻.",
@@ -215,7 +215,7 @@ window.HH_DATA = [
   {
     id: 18,
     hun: ['써 이', '마음 심', '전할 전', '마음 심'],
-    img: "images/stage18.png",
+    img: "images/stage19.png",
     word: "이심전심",
     hanja: "以心傳心",
     meaning: "말이나 글을 전하지 않고 마음에서 마음으로 전하여 뜻이 통한다는 말.",
